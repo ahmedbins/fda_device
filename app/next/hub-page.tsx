@@ -88,7 +88,7 @@ export default function HubPage() {
             <span className="meta">gazette.gc.ca live · General and Hearing Aids profiles</span>
             <div className="links">
               <a className="nx-btn primary" href="/next/gazette"><Search size={13} /> Open intelligence</a>
-              <a className="nx-btn" href="/next/gazette?profile=hearing"><Ear size={13} /> Hearing profile</a>
+              <a className="nx-btn" href="/next/gazette?profile=general"><FileSearch size={13} /> General medical devices</a>
             </div>
           </article>
         </div>

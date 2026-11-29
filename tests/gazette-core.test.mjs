@@ -241,7 +241,8 @@ test("loadGazette reads year indexes, issues and extras through the injected fet
   assert.equal(result.checkedAt, now.toISOString());
 
   const bodyFetches = [];
-  const withBodies = await loadBodies(result.items, async (url) => {
+  const lostAnchor = { ...result.items.find((item) => item.anchor === "na1"), id: "missing-notice-anchor", anchor: "does-not-exist" };
+  const withBodies = await loadBodies([...result.items, lostAnchor], async (url) => {
     bodyFetches.push(url);
     if (url.endsWith("notice-avis-eng.html")) return NOTICES_P1;
     throw new Error("HTTP 404");
@@ -251,6 +252,9 @@ test("loadGazette reads year indexes, issues and extras through the injected fet
   assert.ok(fees.body.includes("medical device licence applications"));
   const reg = withBodies.find((item) => item.section === "Proposed Regulations");
   assert.equal(reg.bodyStatus, "unavailable");
+  const missing = withBodies.find((item) => item.id === lostAnchor.id);
+  assert.equal(missing.bodyStatus, "unavailable");
+  assert.equal(missing.body, undefined, "a missing anchor never borrows another notice’s body");
   const notices = bodyFetches.filter((url) => url.endsWith("notice-avis-eng.html")).length;
   assert.equal(notices, 1, "one fetch serves every notice on the page");
   assert.ok(!fetched.some((url) => url.endsWith("notice-avis-eng.html")), "listing never fetches section pages");

@@ -105,8 +105,71 @@ test("acronyms are matched case-sensitively and phrases as whole words", () => {
   assert.ok(words.matches.some((m) => m.conceptId === "medical-device"));
 });
 
-test("profiles are discoverable and the fallback profile is General", () => {
+test("Hearing Aids is the default, with General Medical Devices listed first and independently selectable", () => {
   assert.deepEqual(PROFILES.map((profile) => profile.id), ["general", "hearing"]);
-  assert.equal(profileById("nope").id, "general");
-  assert.equal(profileById(undefined).id, "general");
+  assert.equal(profileById("nope").id, "hearing");
+  assert.equal(profileById(undefined).id, "hearing");
+  assert.equal(profileById("general").id, "general");
+  const input = { title: "Consultation on Bluetooth hearing aid compatibility", headings: "Radiocommunication Act" };
+  assert.deepEqual(scoreText(input), scoreText(input, hearing));
+});
+
+const listTitle = "Order 2026-66-12-01 Amending the Domestic Substances List";
+const cepa = "Canadian Environmental Protection Act, 1999";
+const add = "1 Part 1 of the Domestic Substances List is amended by adding the following in numerical order:\n93964-99-9\n97808-07-6";
+const remove = "2 Part 3 of the List is amended by deleting the following:\n11105-8";
+
+test("DSL additions outrank simple removals and unconfirmed amendments", () => {
+  const base = { title: listTitle, headings: cepa };
+  const unknown = scoreText(base, hearing);
+  const addition = scoreText({ ...base, body: add }, hearing);
+  const removal = scoreText({ ...base, body: remove + "\nRegulatory Impact Analysis Statement\nThe List is amended by adding previously nominated substances." }, hearing);
+  const mixed = scoreText({ ...base, body: add + "\n" + remove }, hearing);
+  assert.equal(unknown.priority, "Medium");
+  assert.match(unknown.reasons[0], /action unconfirmed/);
+  assert.equal(addition.priority, "High");
+  assert.ok(addition.topics.includes("materials"));
+  assert.ok(addition.adjustments.some((item) => item.from < item.to));
+  assert.equal(removal.priority, "Low");
+  assert.match(removal.reasons[0], /removal only/);
+  assert.equal(mixed.priority, "High");
+  assert.match(mixed.reasons[0], /additions and removals/);
+});
+
+test("same-identifier re-listings and controls are distinguished from routine additions", () => {
+  const base = { title: listTitle, headings: cepa };
+  const relisting = scoreText({ ...base, body: add + "\n2 Part 3 of the List is amended by deleting the following:\n93964-99-9\n97808-07-6\nComing into Force" }, hearing);
+  assert.equal(relisting.priority, "Medium");
+  assert.match(relisting.reasons[0], /re-listed/);
+  const conditions = scoreText({ ...base, body: add + "\nFor this substance, the significant new activity is as follows." }, hearing);
+  assert(conditions.score > relisting.score);
+  assert.match(conditions.reasons[0], /significant new activity/);
+  const truncated = scoreText({ ...base, body: remove + "\n" + "unread ".repeat(3000) }, hearing);
+  assert.match(truncated.reasons[0], /action unconfirmed/);
+});
+
+test("the non-domestic list does not trigger domestic addition priority", () => {
+  const title = "Order Amending the Non‑domestic Substances List (Adding a Substance)";
+  const result = scoreText({ title, headings: cepa, body: add }, hearing);
+  assert(!result.topics.includes("materials"));
+  assert.ok(rank(result.priority) > rank("High"));
+});
+
+test("scope limits demote cannabis and drug-only notices while preserving device obligations", () => {
+  const headings = "Health, Dept. of · Food and Drugs Act";
+  const drug = scoreText({ title: "Regulations Amending the Food and Drug Regulations (Drug Shortages)", headings, body: "Labelling, post-market reporting and medical device technology were mentioned in the consultation." }, hearing);
+  const cannabis = scoreText({ title: "Regulations Amending Certain Department of Health Regulations (Miscellaneous Program)", headings, body: "Cannabis Regulations\nLicensing, labelling and international trade requirements.\nRegulatory Impact Analysis Statement\nAlso mentions the Medical Devices Regulations." }, hearing);
+  const jointTitle = scoreText({ title: "Shortages and Discontinuation of Sale of Drugs and Medical Devices", headings }, hearing);
+  const jointBody = scoreText({ title: "Regulations Amending the Food and Drug Regulations (Drug Shortages)", headings, body: "Medical Devices Regulations\nThe Medical Devices Regulations are amended to require incident reporting and a medical device shortage notice." }, hearing);
+  assert.equal(drug.priority, "Low");
+  assert.equal(cannabis.priority, "Low");
+  assert.ok(drug.adjustments.some((item) => item.from > item.to));
+  assert.ok(rank(jointTitle.priority) <= rank("High"));
+  assert.ok(rank(jointBody.priority) <= rank("High"));
+});
+
+test("a materials rule stays visible without a hearing keyword", () => {
+  const rule = scoreText({ title: "Regulations Amending the Prohibition of Certain Toxic Substances Regulations", headings: cepa }, hearing);
+  assert.ok(rank(rule.priority) <= rank("High"));
+  assert.ok(rule.topics.includes("materials"));
 });

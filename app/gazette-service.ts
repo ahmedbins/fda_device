@@ -198,7 +198,8 @@ export async function loadBodies(items: readonly GazetteItem[], fetchText: Fetch
       const sectionBodies = group.some((item) => item.anchor) ? extractSectionBodies(html) : null;
       const pageText = sectionBodies ? sectionBodies.get("") || "" : extractPageText(html);
       group.forEach((item) => {
-        const body = (item.anchor && sectionBodies?.get(item.anchor)) || pageText;
+        // An unrecognized anchor must not borrow text from other notices on the same issue page.
+        const body = item.anchor && sectionBodies ? sectionBodies.get(item.anchor) : pageText;
         updates.set(item.id, { ...item, body, bodyStatus: body ? "loaded" : "unavailable" });
       });
     } catch {

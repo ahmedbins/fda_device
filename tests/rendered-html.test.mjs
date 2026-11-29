@@ -157,10 +157,11 @@ test("server-renders the FDA workspace preview with its scope bar and views", as
   assert.match(workspace, /Define a scope/);
 });
 
-test("server-renders the Canada Gazette intelligence preview", async () => {
-  const page = await (await render("/next/gazette")).text();
-  assert.match(page, /Canada Gazette/);
-  assert.match(page, /General Medical Devices/);
-  assert.match(page, /Hearing Aids/);
-  assert.match(page, /not a legal or regulatory conclusion/i);
+test("both Canada Gazette designs render General first with Hearing Aids selected", async () => {
+  for (const path of ["/hc/gazette", "/next/gazette"]) {
+    const page = await (await render(path)).text();
+    assert.match(page, /Canada Gazette/);
+    assert.match(page, /aria-pressed="false"[^>]*>General Medical Devices<\/button>[^]*?aria-pressed="true"[^>]*>Hearing Aids \/ Audiology<\/button>/);
+    assert.match(page, /not a legal or regulatory conclusion/i);
+  }
 });

@@ -20,6 +20,7 @@ import { type PartStatus, loadBodies, loadGazette, sinceWeeks } from "../gazette
 import {
   COOCCURRENCE,
   DEFAULT_CONFIG,
+  DEFAULT_PROFILE_ID,
   GROUP_LABELS,
   PRIORITIES,
   PROFILES,
@@ -27,6 +28,7 @@ import {
   type ConceptGroup,
   type Priority,
   type Relevance,
+  isDomesticSubstancesNotice,
   profileById,
   scoreText,
 } from "../gazette-scoring";
@@ -41,7 +43,7 @@ type Cache = { version: number; savedAt: string; checkedAt: string; updatedAt: s
 
 const PART_ORDER: GazettePart[] = ["I", "II", "III"];
 const WEEK_OPTIONS = [4, 8, 13, 26];
-const CACHE_KEY = "nx-gazette-cache-v1";
+const CACHE_KEY = "nx-gazette-cache-v2";
 const BODY_KEEP = 20000;
 const DEEPEN_LIMIT = 120;
 const DEEPEN_THRESHOLD = 8;
@@ -49,10 +51,10 @@ const PRIORITY_COLORS: Record<Priority, string> = { Critical: "#b7382b", High: "
 
 const slug = (value: string) => value.toLowerCase().replace(/\s+/g, "-");
 /** Module-level memo: scoring is pure in (item text, profile), so results survive re-renders and remounts. */
-const scoreCache = new Map<string, { key: string; rel: Relevance }>();
+const scoreCache = new Map<string, { profileId: string; item: GazetteItem; rel: Relevance }>();
 
 function readUrl() {
-  const fallback = { profile: "general", parts: PART_ORDER, weeks: 13, priorities: [] as Priority[], topics: [] as ConceptGroup[], q: "", sort: "relevance" as SortMode };
+  const fallback = { profile: DEFAULT_PROFILE_ID, parts: PART_ORDER, weeks: 13, priorities: [] as Priority[], topics: [] as ConceptGroup[], q: "", sort: "relevance" as SortMode };
   if (typeof window === "undefined") return fallback;
   const params = new URLSearchParams(window.location.search);
   const parts = (params.get("parts") || "").split(",").filter((part): part is GazettePart => PART_ORDER.includes(part as GazettePart));
@@ -70,7 +72,7 @@ function readUrl() {
 
 function gazetteQuery(state: ReturnType<typeof readUrl>) {
   const params = new URLSearchParams();
-  if (state.profile !== "general") params.set("profile", state.profile);
+  if (state.profile !== DEFAULT_PROFILE_ID) params.set("profile", state.profile);
   if (state.parts.length !== PART_ORDER.length) params.set("parts", state.parts.join(","));
   if (state.weeks !== 13) params.set("weeks", String(state.weeks));
   if (state.priorities.length) params.set("priority", state.priorities.join(","));
@@ -171,10 +173,11 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
         const input = { title: item.title, headings: itemHeadings(item), depth: "title" as const };
         const preliminary = Math.max(scoreText(input, general).score, scoreText(input, hearing).score);
         const structural = item.part === "II" || /proposed regulations|orders in council/i.test(item.section);
-        return { item, preliminary, eligible: structural || preliminary >= DEEPEN_THRESHOLD };
+        const listNotice = isDomesticSubstancesNotice(item.title);
+        return { item, preliminary, listNotice, eligible: listNotice || structural || preliminary >= DEEPEN_THRESHOLD };
       })
       .filter((entry) => entry.eligible)
-      .sort((a, b) => b.preliminary - a.preliminary || b.item.issueDate.localeCompare(a.item.issueDate))
+      .sort((a, b) => Number(b.listNotice) - Number(a.listNotice) || b.preliminary - a.preliminary || b.item.issueDate.localeCompare(a.item.issueDate))
       .map((entry) => entry.item);
     const pages = new Set(candidates.map((item) => item.bodyUrl)).size;
     const total = Math.min(pages, DEEPEN_LIMIT);
@@ -279,11 +282,10 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
   const scored = useMemo<Scored[]>(() => {
     const cache = scoreCache;
     return items.map((item) => {
-      const key = `${profile.id}|${item.bodyStatus}|${item.body?.length || 0}`;
       const hit = cache.get(item.id);
-      if (hit && hit.key === key) return { item, rel: hit.rel };
+      if (hit?.item === item && hit.profileId === profile.id) return { item, rel: hit.rel };
       const rel = scoreText({ title: item.title, headings: itemHeadings(item), body: item.body, depth: item.bodyStatus === "loaded" ? "full" : "title" }, profile);
-      cache.set(item.id, { key, rel });
+      cache.set(item.id, { profileId: profile.id, item, rel });
       return { item, rel };
     });
   }, [items, profile]);
@@ -306,7 +308,7 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
       if (priorityFilter.length && !priorityFilter.includes(rel.priority)) return false;
       if (topicFilter.length && !rel.topics.some((topic) => topicFilter.includes(topic))) return false;
       if (needle) {
-        const haystack = `${item.title} ${itemHeadings(item)} ${item.registration || ""} ${rel.matches.map((match) => match.label).join(" ")}`.toLowerCase();
+        const haystack = `${item.title} ${itemHeadings(item)} ${item.registration || ""} ${rel.matches.map((match) => match.label).join(" ")} ${rel.reasons.join(" ")}`.toLowerCase();
         if (!needle.split(/\s+/).every((term) => haystack.includes(term))) return false;
       }
       return true;
@@ -393,7 +395,10 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
               <div className="nx-pop-head"><b>{profile.name}</b></div>
               <p>{profile.description}</p>
               <p>Points per matched unit: title ×{DEFAULT_CONFIG.location.title}, headings ×{DEFAULT_CONFIG.location.headings}, text ×{DEFAULT_CONFIG.location.body}; repeats count {DEFAULT_CONFIG.repetition.join(" / ")}; weak generic terms are scaled ×{DEFAULT_CONFIG.weakDamping} without device context and ×{DEFAULT_CONFIG.weakContextBoost} with it. Bands: Critical ≥ 80, High ≥ 60, Medium ≥ 35, Low ≥ 15.</p>
-              {TOPIC_GROUPS.map((group) => (
+              <h4>Notice scope and materials</h4>
+              <p>Domestic Substances List additions rank High for a materials and supplier review. Unconfirmed changes stay at least Medium while the official text is checked. Removal-only notices rank Low. Updates to an existing listing and significant new activity conditions receive separate review signals.</p>
+              <p>Drug and cannabis notices without a direct device obligation rank lower in Hearing Aids. Notices that directly affect devices keep their device relevance.</p>
+              {TOPIC_GROUPS.filter((group) => DEFAULT_CONFIG.concepts.some((concept) => concept.group === group)).map((group) => (
                 <div key={group}>
                   <h4>{GROUP_LABELS[group]}</h4>
                   <ul>
@@ -498,7 +503,10 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
                         ))}
                         {rel.bonuses.map((bonus) => <tr key={bonus.label}><td>{bonus.label}</td><td>Together</td><td>—</td><td>—</td><td className="nx-num">+{bonus.points}</td></tr>)}
                         {rel.penalties.map((penalty) => <tr key={penalty.label}><td>{penalty.label}</td><td>Unrelated topic</td><td>—</td><td>—</td><td className="nx-num">{penalty.points}</td></tr>)}
-                        <tr><td colSpan={4}><b>Raw total → score</b></td><td className="nx-num"><b>{rel.raw} → {rel.score}</b></td></tr>
+                        <tr><td colSpan={4}><b>Text points → base relevance</b></td><td className="nx-num"><b>{rel.raw} → {rel.baseScore}</b></td></tr>
+                        {rel.adjustments.map((adjustment) => (
+                          <tr key={adjustment.label}><td colSpan={4}>{adjustment.label}</td><td className="nx-num">{adjustment.from} → {adjustment.to}</td></tr>
+                        ))}
                       </tbody>
                     </table>
                     {detail ? <p className="nx-gz-snippet">{detail.before}{detail.hit && <mark>{detail.hit}</mark>}{detail.after}</p> : <p className="nx-muted">{item.bodyStatus === "unavailable" ? "Full text is not available through the Gazette site for this item (Part III Acts are published by Justice Canada)." : "Full text not loaded yet — scoring used the title and headings."}</p>}

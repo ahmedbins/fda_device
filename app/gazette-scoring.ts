@@ -7,17 +7,20 @@
  * bonuses; weak generic terms (software, battery, fee…) are damped unless a
  * medical-device context is present; clearly unrelated topics carry a small,
  * conservative penalty. The result is a 0–100 score with a priority band and
- * a plain-language explanation. Nothing here is a legal or regulatory
+ * a plain-language explanation. Operative wording then adjusts the score for
+ * substance-list changes and notices aimed at other regulated sectors.
+ * Nothing here is a legal or regulatory
  * conclusion — it only orders reading.
  */
 
-export type ConceptGroup = "device" | "lifecycle" | "technology" | "broader" | "organization" | "hearing" | "helper" | "negative";
+export type ConceptGroup = "device" | "lifecycle" | "technology" | "broader" | "materials" | "organization" | "hearing" | "helper" | "negative";
 
 export const GROUP_LABELS: Record<ConceptGroup, string> = {
   device: "Medical device regulation",
   lifecycle: "Regulatory lifecycle",
   technology: "Technology",
   broader: "Broader regulation",
+  materials: "Materials & substances",
   organization: "Organizations",
   hearing: "Hearing & audiology",
   helper: "Context",
@@ -25,7 +28,7 @@ export const GROUP_LABELS: Record<ConceptGroup, string> = {
 };
 
 /** Groups shown as filterable topics (helpers and negatives are internal). */
-export const TOPIC_GROUPS: ConceptGroup[] = ["device", "lifecycle", "technology", "broader", "organization", "hearing"];
+export const TOPIC_GROUPS: ConceptGroup[] = ["device", "lifecycle", "technology", "materials", "broader", "organization", "hearing"];
 
 export type Term = string | { phrase: string; weight?: number };
 export type Concept = {
@@ -204,7 +207,7 @@ export const PROFILES: Profile[] = [
   {
     id: "hearing",
     name: "Hearing Aids / Audiology",
-    description: "Everything in General Medical Devices, plus hearing aids, audiology, hearing-aid compatibility, wireless/RF, batteries and accessibility.",
+    description: "Prioritizes hearing devices, device-wide rules, and manufacturing signals such as substance-list additions. Unrelated drug and cannabis notices rank lower.",
     boosts: {
       "hearing-aid": 2.5, audiology: 2.2, "hearing-loss": 2.2, "assistive-listening": 2.2, acoustic: 2, hac: 2.8,
       wireless: 2.2, battery: 2, accessibility: 2.2, emc: 1.5, ised: 1.5, spectrum: 1.6,
@@ -217,8 +220,11 @@ export const PROFILES: Profile[] = [
   },
 ];
 
+export const DEFAULT_PROFILE_ID = "hearing";
+const defaultProfile = PROFILES.find(({ id }) => id === DEFAULT_PROFILE_ID)!;
+
 export function profileById(id: string | null | undefined) {
-  return PROFILES.find((profile) => profile.id === id) || PROFILES[0];
+  return PROFILES.find((profile) => profile.id === id) ?? defaultProfile;
 }
 
 export type MatchDetail = {
@@ -236,11 +242,13 @@ export type MatchDetail = {
 
 export type Relevance = {
   score: number;
+  baseScore: number;
   priority: Priority;
   raw: number;
   matches: MatchDetail[];
   bonuses: { label: string; points: number }[];
   penalties: { label: string; points: number }[];
+  adjustments: { label: string; from: number; to: number }[];
   topics: ConceptGroup[];
   reasons: string[];
   depth: "title" | "full";
@@ -297,7 +305,99 @@ export function priorityFor(score: number, config: ScoringConfig = DEFAULT_CONFI
   return (config.bands.find((band) => score >= band.min) || config.bands[config.bands.length - 1]).priority;
 }
 
-export function scoreText(input: ScoreInput, profile: Profile = PROFILES[0], config: ScoringConfig = DEFAULT_CONFIG): Relevance {
+const DOMESTIC_LIST = /\bdomestic substances list\b/i;
+const NON_DOMESTIC_LIST = /\bnon(?:\s*[-‐‑‒–—]\s*|\s+)domestic substances lists?\b/gi;
+const EXPLANATORY_SECTION = /(?:^|\n)[ \t]*(?:regulatory impact analysis statement|explanatory note)\b|\(\s*this statement is not part of/i;
+const LIST_CLAUSE = /^[^\n]{0,180}\b(?:domestic substances list|the list)\b[^\n]{0,100}?\b(?:is|are)\s+amended by\s+(adding|deleting|removing|replacing)\b[^\n]*|^[^\n]{0,120}\b(?:domestic substances list|the list)\b[^\n]{0,100}?\b(?:is|are)\s+replaced\b[^\n]*/gim;
+const SUBSTANCE_ID = /\b(?:\d{2,7}-\d{2}-\d|\d{4,}-\d{1,2})\b/g;
+const DEVICE_SCOPE = /\b(?:medical devices?|hearing aids?|hearing instruments?|cochlear implants?|audiometr(?:y|ic)|audiolog(?:y|ists?)|rss[ -]hac)\b/i;
+const DEVICE_AMENDMENT = /(?:^|\n)[ \t]*medical devices regulations\b|\bmedical devices regulations\b[^\n.]{0,100}\b(?:is|are) (?:amended|repealed)\b|\b(?:(?:apply|applies)\s+to|requirements?\s+for)\s+(?:the\s+)?(?:medical devices?|hearing aids?)\b/i;
+const CANNABIS_SCOPE = /\b(?:cannabis|industrial hemp|controlled substances regulations|controlled drugs and substances act)\b/i;
+const DRUG_SCOPE = /\b(?:food and drug regulations|drugs?|drug products?|prescription drugs?|pharmaceuticals?|natural health products?|patented medicines?)\b/i;
+// The parent act also governs medical devices. Its name by itself is not a drug scope signal.
+const DRUG_INSTRUMENT = /(?:^|\n)[ \t]*(?:food and drug regulations|natural health products regulations)\b|\b(?:food and drug regulations|natural health products regulations)\b[^\n.]{0,100}\b(?:is|are) (?:amended|repealed)\b/i;
+const CANNABIS_INSTRUMENT = /(?:^|\n)[ \t]*(?:cannabis (?:regulations|act)|industrial hemp regulations|controlled substances regulations)\b|\b(?:cannabis regulations|industrial hemp regulations|controlled substances regulations)\b[^\n.]{0,100}\b(?:is|are) (?:amended|repealed)\b/i;
+
+export function isDomesticSubstancesNotice(title: string) {
+  return DOMESTIC_LIST.test(title.replace(NON_DOMESTIC_LIST, ""));
+}
+
+type NoticePriority = { label?: string; floor?: number; ceiling?: number; materials?: boolean };
+
+function substancesPriority(title: string, operative: string, incomplete: boolean): NoticePriority {
+  const titleAdds = /\b(?:add(?:itions?|ing)|(?:intent|proposal|order) to add)\b/i.test(title);
+  const titleRemoves = /\b(?:delet(?:ions?|ing)|remov(?:als?|ing)|(?:intent|proposal|order) to remove)\b/i.test(title);
+  const amendments = operative.split(/(?:^|\n)[ \t]*(?:coming into force|effective date)\b/i, 1)[0].replace(NON_DOMESTIC_LIST, "non-domestic inventory");
+  const clauses = [...amendments.matchAll(LIST_CLAUSE)];
+  const added = new Set<string>();
+  const removed = new Set<string>();
+  let adds = titleAdds;
+  let removes = titleRemoves;
+  let replaces = false;
+  let missingAddedIds = false;
+  for (const [index, clause] of clauses.entries()) {
+    const verb = clause[1]?.toLowerCase();
+    const block = amendments.slice(clause.index, clauses[index + 1]?.index);
+    const ids = [...block.matchAll(SUBSTANCE_ID)].map(([id]) => id);
+    if (verb === "adding") {
+      adds = true;
+      missingAddedIds ||= ids.length === 0;
+      ids.forEach((id) => added.add(id));
+    } else if (verb === "deleting" || verb === "removing") {
+      removes = true;
+      ids.forEach((id) => removed.add(id));
+    } else {
+      replaces = true;
+    }
+  }
+
+  if ((adds || replaces || !removes) && /\b(?:significant new activity|snac)\b/i.test(title + "\n" + operative)) {
+    return { label: "Domestic Substances List: significant new activity language. Review substance identifiers and notification conditions.", floor: 78, materials: true };
+  }
+
+  const onlyRelisted = adds && removes && added.size > 0 && !missingAddedIds && [...added].every((id) => removed.has(id));
+  if (adds && !onlyRelisted) {
+    return {
+      label: removes
+        ? "Domestic Substances List: additions and removals. Check added identifiers and any changed listings against manufacturing materials and supplier data."
+        : "Domestic Substances List: addition identified. Check the added identifiers against manufacturing materials and supplier data.",
+      floor: 72,
+      ceiling: 79,
+      materials: true,
+    };
+  }
+  if (onlyRelisted || replaces) {
+    return { label: "Domestic Substances List: existing listing changed or re-listed. Check whether its conditions or identifiers changed.", floor: 50, materials: true };
+  }
+  if (removes && (!incomplete || titleRemoves)) {
+    return { label: "Domestic Substances List: removal only. Review if an affected substance is in use.", floor: 15, ceiling: 34, materials: true };
+  }
+  return { label: "Domestic Substances List: action unconfirmed. Open the official text to check for additions or changed conditions.", floor: 44, materials: true };
+}
+
+function noticePriority(title: string, headings: string, body: string, profile: Profile, bodyLimit: number): NoticePriority {
+  const boundary = body.search(EXPLANATORY_SECTION);
+  const operative = boundary < 0 ? body : body.slice(0, boundary);
+  if (isDomesticSubstancesNotice(title)) {
+    const incomplete = body.length >= bodyLimit && boundary < 0 && !/\bcoming into force\b/i.test(operative);
+    return substancesPriority(title, operative, incomplete);
+  }
+  if (/\b(?:prohibition of certain toxic substances|per- and polyfluoroalkyl substances|pfas reporting|significant new activity notice)\b/i.test(title)) {
+    return { label: "Materials or substance requirements: review against the materials and processes in use.", floor: 64, materials: true };
+  }
+  if (DEVICE_SCOPE.test(title + "\n" + headings) || DEVICE_AMENDMENT.test(operative)) return {};
+
+  const scope = (title + "\n" + headings).replace(/\bFood and Drugs? Act\b/gi, "");
+  const cannabis = CANNABIS_SCOPE.test(scope) || CANNABIS_INSTRUMENT.test(operative);
+  const drug = DRUG_SCOPE.test(scope) || DRUG_INSTRUMENT.test(operative);
+  if (cannabis || drug) {
+    const label = cannabis ? "Cannabis or controlled-substance scope" : "Drug or natural-health-product scope";
+    return { label: label + " without a direct device obligation identified.", ceiling: cannabis ? 20 : profile.id === "hearing" ? 24 : 49 };
+  }
+  return {};
+}
+
+export function scoreText(input: ScoreInput, profile: Profile = defaultProfile, config: ScoringConfig = DEFAULT_CONFIG): Relevance {
   const title = input.title || "";
   const headings = input.headings || "";
   const body = (input.body || "").slice(0, config.bodyCharLimit);
@@ -339,7 +439,7 @@ export function scoreText(input: ScoreInput, profile: Profile = PROFILES[0], con
     if (units > 0) hits.set(concept.id, { concept, units, title: titleUnits, headings: headingUnits, body: cappedBody, terms });
   });
 
-  const contextPresent = [...hits.values()].some((hit) => !hit.concept.weak && hit.concept.weight > 0 && config.contextGroups.includes(hit.concept.group) && hit.units >= config.contextMinUnits);
+  const contextPresent = [...hits.values()].some((hit) => !hit.concept.weak && hit.concept.weight > 0 && hit.concept.id !== "fda-act" && config.contextGroups.includes(hit.concept.group) && hit.units >= config.contextMinUnits);
   const matches: MatchDetail[] = [];
   const penalties: { label: string; points: number }[] = [];
   let raw = 0;
@@ -372,7 +472,10 @@ export function scoreText(input: ScoreInput, profile: Profile = PROFILES[0], con
   });
 
   raw = Math.max(0, Math.round(raw * 10) / 10);
-  const score = Math.round(100 * (1 - Math.exp(-raw / config.curve)));
+  const baseScore = Math.round(100 * (1 - Math.exp(-raw / config.curve)));
+  const policy = noticePriority(title, headings, body, profile, config.bodyCharLimit);
+  const score = Math.min(policy.ceiling ?? 100, Math.max(policy.floor ?? 0, baseScore));
+  const adjustments = policy.label && score !== baseScore ? [{ label: policy.label, from: baseScore, to: score }] : [];
   const priority = priorityFor(score, config);
   matches.sort((a, b) => b.points - a.points || a.label.localeCompare(b.label));
 
@@ -382,6 +485,7 @@ export function scoreText(input: ScoreInput, profile: Profile = PROFILES[0], con
     topicPoints.set(match.group, (topicPoints.get(match.group) || 0) + match.points);
   });
   const topics = [...topicPoints.entries()].sort((a, b) => b[1] - a[1]).map(([group]) => group);
+  if (policy.materials) topics.unshift("materials");
 
   const where = (match: MatchDetail) => {
     const parts: string[] = [];
@@ -390,7 +494,7 @@ export function scoreText(input: ScoreInput, profile: Profile = PROFILES[0], con
     if (match.body > 0) parts.push("text");
     return parts.join(" & ");
   };
-  const reasons: string[] = [];
+  const reasons: string[] = policy.label ? [policy.label] : [];
   matches.filter((match) => !match.damped && match.points >= 1).slice(0, 4).forEach((match) => {
     reasons.push(`${match.label} in ${where(match)} (+${match.points})`);
   });
@@ -398,11 +502,11 @@ export function scoreText(input: ScoreInput, profile: Profile = PROFILES[0], con
   const dampedLabels = matches.filter((match) => match.damped).map((match) => match.label.toLowerCase());
   if (dampedLabels.length) reasons.push(`${dampedLabels.slice(0, 3).join(", ")} carry little weight without device context`);
   penalties.forEach((penalty) => reasons.push(`${penalty.label} (${penalty.points})`));
-  if (!matches.length && !penalties.length) reasons.push("No medical-device, regulatory or technology concepts found");
+  if (!reasons.length) reasons.push("No medical-device, regulatory or technology concepts found");
   const depth = input.depth || (body ? "full" : "title");
   if (depth === "title") reasons.push("Scored on the title and headings only — full text not loaded");
 
-  return { score, priority, raw, matches, bonuses, penalties, topics, reasons, depth };
+  return { score, baseScore, priority, raw, matches, bonuses, penalties, adjustments, topics, reasons, depth };
 }
 
 export function priorityRank(priority: Priority) {
