@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Activity, ArrowLeft, BookOpen, Compass, FileSearch, Radio, ScrollText, ShieldCheck } from "lucide-react";
+import { Activity, BookOpen, Compass, FileSearch, Radio, ScrollText, ShieldCheck } from "lucide-react";
 import { useDevHost } from "../fda-shared";
 import { ThemeControl } from "../theme-control";
 
@@ -10,10 +10,9 @@ export type NextRoute = "hub" | "fda-workspace" | "fda-explorer" | "gazette" | "
 type NextShellProps = {
   active: NextRoute;
   children: ReactNode;
-  olderDesignHref?: string;
 };
 
-export function NextShell({ active, children, olderDesignHref = "/fda/explorer" }: NextShellProps) {
+export function NextShell({ active, children }: NextShellProps) {
   const devHost = useDevHost();
   return (
     <div className="nx-app">
@@ -24,11 +23,6 @@ export function NextShell({ active, children, olderDesignHref = "/fda/explorer" 
             <span><b>SONOVA</b><small>Regulatory Data Hub</small></span>
             {devHost && <em className="nx-dev">DEV</em>}
           </a>
-          {import.meta.env.MODE === "internal" && (
-            <a className="nx-older-design" href={olderDesignHref}>
-              <ArrowLeft size={14} aria-hidden="true" /> Older design
-            </a>
-          )}
         </div>
         <div className="nx-rail-section-title">Data sources</div>
         <div className="nx-rail-group">
@@ -61,7 +55,6 @@ export function NextShell({ active, children, olderDesignHref = "/fda/explorer" 
         </div>
         <div className="nx-rail-foot">
           {import.meta.env.MODE === "internal" && <ThemeControl />}
-          {import.meta.env.MODE !== "internal" && <p><a href={olderDesignHref}>Older design</a></p>}
           <p>Questions? <a href="mailto:muzaffar.bhatti@sonova.com?subject=Regulatory%20Data%20Portal%20Question">Muzaffar Bhatti</a></p>
         </div>
       </nav>

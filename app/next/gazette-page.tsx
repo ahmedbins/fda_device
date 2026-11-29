@@ -516,10 +516,10 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
     </>
   );
   return design === "new" ? (
-    <NextShell active="gazette" olderDesignHref={import.meta.env.MODE === "internal" ? `/hc/gazette${filterQuery}` : undefined}>{content}</NextShell>
+    <NextShell active="gazette">{content}</NextShell>
   ) : (
     <>
-      <SourceNav tool="gazette" designHref={`/next/gazette${filterQuery}`} status="Canada Gazette" />
+      <SourceNav tool="gazette" status="Canada Gazette" />
       <main className="nx-app nx-legacy-tool"><div className="nx-main">{content}</div></main>
     </>
   );

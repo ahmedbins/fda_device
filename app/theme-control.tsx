@@ -66,7 +66,6 @@ export function ThemeControl() {
   return (
     <button className="theme-toggle" type="button" onClick={toggle} aria-label={label} title={label}>
       <span className="theme-toggle-icon" aria-hidden="true">{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</span>
-      <span className="theme-toggle-label">{theme === "dark" ? "Light mode" : "Dark mode"}</span>
     </button>
   );
 }

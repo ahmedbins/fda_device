@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, BookOpen, PackageSearch, ScrollText } from "lucide-react";
+import { BookOpen, PackageSearch, ScrollText } from "lucide-react";
 import { useDevHost } from "./fda-shared";
 import { ThemeControl } from "./theme-control";
 
@@ -33,7 +33,6 @@ type SourceNavProps = ({ source: RegulatorySource; view: RegulatoryView; tool?: 
   source?: never;
   view?: never;
   tool: "standards" | "gazette";
-  designHref: string;
 }) & {
   status: string;
   statusDetail?: string;
@@ -112,7 +111,7 @@ export default function SourceNav(props: SourceNavProps) {
   };
 
   return (
-    <header className={`topbar regulatory-topbar${import.meta.env.MODE === "internal" ? " internal-regulatory-nav" : ""}${welcoming ? " welcoming" : ""}`}>
+    <header className={`topbar regulatory-topbar tool-regulatory-nav${welcoming ? " welcoming" : ""}`}>
       <button className="brand brand-button" type="button" onClick={() => navTo(source ?? "fda", "explorer")} aria-label={source ? `${source.toUpperCase()} Explorer home` : "Regulatory Data Hub home"}>
         <span className="brand-mark"><PackageSearch size={19} /></span>
         <span className="brand-name"><b>SONOVA</b> / REGULATORY DATA HUB</span>
@@ -149,21 +148,14 @@ export default function SourceNav(props: SourceNavProps) {
             </nav>
           </div>
         )}
-        {import.meta.env.MODE === "internal" && (
-          <div className="nav-dimension regulatory-tools">
-            <span>Tools</span>
-            <nav className="top-nav" aria-label="Regulatory tools">
-              <a href="/fda/standards" onClick={rememberCurrent} className={tool === "standards" ? "current" : undefined} aria-current={tool === "standards" ? "page" : undefined}><BookOpen size={15} aria-hidden="true" /> Standards mapping</a>
-              <a href="/hc/gazette" onClick={rememberCurrent} className={tool === "gazette" ? "current" : undefined} aria-current={tool === "gazette" ? "page" : undefined}><ScrollText size={15} aria-hidden="true" /> Canada Gazette</a>
-            </nav>
-          </div>
-        )}
-        {(import.meta.env.MODE === "internal" || devHost) && (
-          <div className="regulatory-preferences">
-            <a className="nav-preview-link" href={props.tool ? props.designHref : "/next"}>New design <ArrowRight size={14} aria-hidden="true" /></a>
-            {import.meta.env.MODE === "internal" && <ThemeControl />}
-          </div>
-        )}
+        <div className="nav-dimension regulatory-tools">
+          <span>Tools</span>
+          <nav className="top-nav" aria-label="Regulatory tools">
+            <a href="/fda/standards" onClick={rememberCurrent} className={tool === "standards" ? "current" : undefined} aria-current={tool === "standards" ? "page" : undefined}><BookOpen size={15} aria-hidden="true" /> Standards mapping</a>
+            <a href="/hc/gazette" onClick={rememberCurrent} className={tool === "gazette" ? "current" : undefined} aria-current={tool === "gazette" ? "page" : undefined}><ScrollText size={15} aria-hidden="true" /> Canada Gazette</a>
+          </nav>
+        </div>
+        <ThemeControl />
         <div className={`source-status status-${statusState}${stackedStatus ? " source-status-stacked" : ""}`}>
           <span className="pulse" aria-hidden="true" />
           {stackedStatus ? (

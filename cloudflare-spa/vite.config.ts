@@ -15,16 +15,16 @@ function cleanUrls(internal: boolean): Plugin {
     ["/hc/monitoring", "/hc/monitoring.html"],
     ["/iecee/explorer", "/iecee/explorer.html"],
     ["/iecee/monitoring", "/iecee/monitoring.html"],
-    ["/next", "/next/index.html"],
-    ["/next/", "/next/index.html"],
-    ["/next/fda/explorer", "/next/fda/explorer.html"],
-    ["/next/fda/workspace", "/next/fda/workspace.html"],
-    ["/next/gazette", "/next/gazette.html"],
+    ["/fda/standards", "/fda/standards.html"],
+    ["/hc/gazette", "/hc/gazette.html"],
   ]);
   if (internal) {
-    routeFiles.set("/fda/standards", "/fda/standards.html");
+    routeFiles.set("/next", "/next/index.html");
+    routeFiles.set("/next/", "/next/index.html");
+    routeFiles.set("/next/fda/explorer", "/next/fda/explorer.html");
+    routeFiles.set("/next/fda/workspace", "/next/fda/workspace.html");
+    routeFiles.set("/next/gazette", "/next/gazette.html");
     routeFiles.set("/next/fda/standards", "/next/fda/standards.html");
-    routeFiles.set("/hc/gazette", "/hc/gazette.html");
   }
   const rewrite = (url?: string) => {
     if (!url) return url;
@@ -164,8 +164,8 @@ function ieceeProxy(): Plugin {
   };
 }
 
-const internalTheme: Plugin = {
-  name: "internal-theme",
+const themeInit: Plugin = {
+  name: "theme-init",
   transformIndexHtml: {
     order: "pre",
     handler: () => [
@@ -180,7 +180,6 @@ const internalTheme: Plugin = {
             : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         })();`,
       },
-      { tag: "link", attrs: { rel: "stylesheet", href: "/internal-theme.css" }, injectTo: "head" },
     ],
   },
 };
@@ -190,7 +189,7 @@ export default defineConfig(({ mode }) => {
   return {
     root: __dirname,
     publicDir: resolve(__dirname, "../public"),
-    plugins: [react(), cleanUrls(internal), gazetteProxy(), ieceeProxy(), internal && internalTheme],
+    plugins: [react(), cleanUrls(internal), gazetteProxy(), ieceeProxy(), themeInit],
     build: {
       outDir: resolve(__dirname, internal ? "../work/cloudflare-pages-internal" : "../work/cloudflare-pages"),
       emptyOutDir: true,
@@ -200,21 +199,21 @@ export default defineConfig(({ mode }) => {
           monitor: resolve(__dirname, "monitor.html"),
           "fda/explorer": resolve(__dirname, "fda/explorer.html"),
           "fda/monitoring": resolve(__dirname, "fda/monitoring.html"),
-          ...(internal && {
-            "fda/standards": resolve(__dirname, "fda/standards.html"),
-            "next/fda/standards": resolve(__dirname, "next/fda/standards.html"),
-            "hc/gazette": resolve(__dirname, "hc/gazette.html"),
-          }),
+          "fda/standards": resolve(__dirname, "fda/standards.html"),
+          "hc/gazette": resolve(__dirname, "hc/gazette.html"),
           "fcc/explorer": resolve(__dirname, "fcc/explorer.html"),
           "fcc/monitoring": resolve(__dirname, "fcc/monitoring.html"),
           "hc/explorer": resolve(__dirname, "hc/explorer.html"),
           "hc/monitoring": resolve(__dirname, "hc/monitoring.html"),
           "iecee/explorer": resolve(__dirname, "iecee/explorer.html"),
           "iecee/monitoring": resolve(__dirname, "iecee/monitoring.html"),
-          "next/index": resolve(__dirname, "next/index.html"),
-          "next/fda/explorer": resolve(__dirname, "next/fda/explorer.html"),
-          "next/fda/workspace": resolve(__dirname, "next/fda/workspace.html"),
-          "next/gazette": resolve(__dirname, "next/gazette.html"),
+          ...(internal && {
+            "next/index": resolve(__dirname, "next/index.html"),
+            "next/fda/explorer": resolve(__dirname, "next/fda/explorer.html"),
+            "next/fda/workspace": resolve(__dirname, "next/fda/workspace.html"),
+            "next/gazette": resolve(__dirname, "next/gazette.html"),
+            "next/fda/standards": resolve(__dirname, "next/fda/standards.html"),
+          }),
         },
       },
     },

@@ -26,7 +26,7 @@ const catalog = sortedStandardOptions.map((key) => {
   return { key, reference: standards[key], rows, deviceCount: new Set(rows.flatMap((row) => row.products)).size };
 }).sort((left, right) => right.deviceCount - left.deviceCount);
 
-function readFilters() {
+function readFilters(): { query: string; device: ProductKey | ""; standard: StandardKey | "" } {
   const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
   const device = productOptions.find((key) => key === params.get("device")) ?? "";
   const standard = sortedStandardOptions.find((key) => key === params.get("standard")) ?? "";
@@ -38,11 +38,6 @@ export default function StandardsMappingPage({ design = "old" }: { design?: "old
   const [query, setQuery] = useState(initial.query);
   const [product, setProduct] = useState<ProductKey | "">(initial.device);
   const [standard, setStandard] = useState<StandardKey | "">(initial.standard);
-  const filters = new URLSearchParams();
-  if (query.trim()) filters.set("q", query.trim());
-  if (product) filters.set("device", product);
-  if (standard) filters.set("standard", standard);
-  const filterQuery = filters.size ? `?${filters}` : "";
   const example = product ? products[product] : null;
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const groups = catalog
@@ -205,10 +200,10 @@ export default function StandardsMappingPage({ design = "old" }: { design?: "old
     </main>
   );
   return design === "new" ? (
-    <NextShell active="standards" olderDesignHref={`/fda/standards${filterQuery}`}>{content}</NextShell>
+    <NextShell active="standards">{content}</NextShell>
   ) : (
     <>
-      <SourceNav tool="standards" designHref={`/next/fda/standards${filterQuery}`} status="Reference library" />
+      <SourceNav tool="standards" status="Reference library" />
       {content}
       <ContactFooter />
     </>

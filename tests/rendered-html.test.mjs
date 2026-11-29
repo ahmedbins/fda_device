@@ -42,6 +42,23 @@ test("keeps FDA Explorer and Monitoring content intact", async () => {
   assert.match(monitoring, /Adverse events/);
 });
 
+test("renders both regulatory tools in the existing site shell", async () => {
+  for (const [path, heading] of [
+    ["/fda/standards", /Standards mapping/i],
+    ["/hc/gazette", /Canada Gazette/],
+  ]) {
+    const response = await render(path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    assert.match(html, heading);
+    assert.match(html, /aria-label="Regulatory tools"/);
+    assert.match(html, /href="\/fda\/standards"/);
+    assert.match(html, /href="\/hc\/gazette"/);
+    assert.match(html, /aria-label="Toggle color theme"/);
+    assert.doesNotMatch(html, /theme-toggle-label|nav-preview-link|class="nx-rail"/);
+  }
+});
+
 test("renders FCC Explorer and conservative FCC Monitoring language", async () => {
   const explorer = await (await render("/fcc/explorer")).text();
   assert.match(explorer, /Equipment authorizations/);

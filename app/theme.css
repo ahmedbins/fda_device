@@ -33,7 +33,7 @@ html[data-theme="dark"] :is(.device-name-list span, .code-pill, .di-pill, .udi-f
 html[data-theme="dark"] .source-cell { color: #b9e3f6 !important; }
 html[data-theme="dark"] :is(.code-pill.neutral, .code-pill.missing, .class-u, .chips span, .evt-other, .iecee-status.unknown) { background: #354651; color: #c1d0d7; }
 html[data-theme="dark"] :is(.class-1, .pm-yes, .applied-chip.alias, .match-tag, .iecee-status.valid, .m-table td > span.iecee-status.valid) { background: #244b3d; color: #a4dfb9; }
-html[data-theme="dark"] :is(.class-2, .pm-exempt, .applied-chip.group, .evt-malfunction, .iecee-status.suspended, .m-table td > span.iecee-status.suspended, .nav-preview-link, .dev-badge) { background: #50452b; color: #f2d38e; }
+html[data-theme="dark"] :is(.class-2, .pm-exempt, .applied-chip.group, .evt-malfunction, .iecee-status.suspended, .m-table td > span.iecee-status.suspended, .dev-badge) { background: #50452b; color: #f2d38e; }
 html[data-theme="dark"] :is(.class-3, .pm-none, .chip.unknown, .code-count.unknown b, .evt-injury, .iecee-status.cancelled, .m-table td > span.iecee-status.cancelled, .section-count.error, .error-banner, .section-error, .udi-tile.warn) { background: #543633; color: #ffbbae; border-color: #80534c; }
 html[data-theme="dark"] :is(.field-hint.warn, .pending-note, .udi-tile.warn b) { color: #ffbbae; }
 html[data-theme="dark"] :is(.chip button, .applied-chip button) { color: #b9e3f6; }
@@ -43,7 +43,7 @@ html[data-theme="dark"] .drawer-top { background: #142534; color: var(--ink); }
 html[data-theme="dark"] .drawer-top .icon-button { color: #e3edf7; }
 html[data-theme="dark"] .raw-section pre { background: #0d1720; color: #d7e3df; }
 
-.theme-toggle { min-height: 34px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 17px; background: var(--white); color: var(--ink); font: 600 11px var(--font-roboto), sans-serif; white-space: nowrap; }
+.theme-toggle { width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--ink); }
 .theme-toggle:hover { border-color: var(--coral); }
 .theme-toggle-icon { display: inline-grid; place-items: center; }
 .source-status.source-status-stacked { flex: 0 0 245px; max-width: none; align-items: flex-start; line-height: 1.35; }
