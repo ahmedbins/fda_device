@@ -203,7 +203,7 @@ function describeSearch(query: string, mode: MdallSearchMode, state: MdallLicenc
 
 
 function displayDate(value?: string) {
-  if (!value) return "—";
+  if (!value) return "–";
   return new Date(`${value}T12:00:00`).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
 }
 
@@ -418,7 +418,7 @@ export default function MdallExplorerPage() {
         { id: "riskClass", column: { header: "Risk class", width: 12 }, value: (licence) => licence.riskClassLabel },
         { id: "companyId", column: { header: "Company ID", type: "number", width: 14 }, value: (licence) => licence.companyId || "" },
         { id: "company", column: { header: "Company", width: 28 }, value: (licence) => licence.companyName || "" },
-        { id: "location", column: { header: "Company location", width: 22 }, value: (licence) => mdallLocation(licence.company) === "—" ? "" : mdallLocation(licence.company) },
+        { id: "location", column: { header: "Company location", width: 22 }, value: (licence) => mdallLocation(licence.company) === "–" ? "" : mdallLocation(licence.company) },
         { id: "deviceCount", column: { header: "Device count", width: 14 }, value: (licence) => devicesFor(licence)?.length ?? unavailable(licence) },
         { id: "deviceDataStatus", column: { header: "Device data status", width: 30 }, value: (licence) => {
           const outcome = outcomeFor(licence);
@@ -450,14 +450,14 @@ export default function MdallExplorerPage() {
   const renderCell = (licence: MdallLicence, column: ColumnKey) => {
     if (column === "licenceNo") return <b className="fcc-id">{licence.licenceNumber}</b>;
     if (column === "licenceName") return <><b>{licence.licenceName}</b><span>{licence.licenceType || "MDALL licence"}</span></>;
-    if (column === "company") return <span className="name-cell"><span><b>{licence.companyName || "—"}</b><span>{licence.companyId ? `Company ID ${licence.companyId}` : "Company"}</span></span>{licence.companyName && <button type="button" className="icon-button row-filter" onClick={(event) => { event.stopPropagation(); navigateWithParams((params) => { params.set("q", licence.companyName!); params.set("mode", "company"); params.delete("preset"); params.delete("company"); }); }} aria-label={`Only show licences held by ${licence.companyName}`} title="Only this company"><Filter size={11} /></button>}</span>;
+    if (column === "company") return <span className="name-cell"><span><b>{licence.companyName || "–"}</b><span>{licence.companyId ? `Company ID ${licence.companyId}` : "Company"}</span></span>{licence.companyName && <button type="button" className="icon-button row-filter" onClick={(event) => { event.stopPropagation(); navigateWithParams((params) => { params.set("q", licence.companyName!); params.set("mode", "company"); params.delete("preset"); params.delete("company"); }); }} aria-label={`Only show licences held by ${licence.companyName}`} title="Only this company"><Filter size={11} /></button>}</span>;
     if (column === "deviceCount") {
       if (licence.deviceDataStatus === "error") return <span className="cell-list" title={licence.deviceDataError}>Not retrieved</span>;
       if (licence.deviceDataStatus !== "complete") return <span className="cell-list">Loading…</span>;
       return <span className="source-cell">{licence.devices?.length ?? 0}</span>;
     }
     if (column === "class") return <button type="button" className={`source-cell clickable${riskClass && String(licence.riskClass || "") === riskClass ? " hit" : ""}`} onClick={(event) => { event.stopPropagation(); setRiskClass((current) => current === String(licence.riskClass || "") ? "" : String(licence.riskClass || "")); setPage(0); }} title={riskClass ? "Toggle this risk-class filter" : "Only show this risk class"}>{licence.riskClassLabel}</button>;
-    if (column === "type") return licence.licenceType ? <button type="button" className="cell-list clickable" onClick={(event) => { event.stopPropagation(); setLicenceType((current) => current === licence.licenceType ? "" : licence.licenceType || ""); setPage(0); }} title="Only show this licence type">{licence.licenceType}</button> : <span className="cell-list">—</span>;
+    if (column === "type") return licence.licenceType ? <button type="button" className="cell-list clickable" onClick={(event) => { event.stopPropagation(); setLicenceType((current) => current === licence.licenceType ? "" : licence.licenceType || ""); setPage(0); }} title="Only show this licence type">{licence.licenceType}</button> : <span className="cell-list">–</span>;
     if (column === "status") return <span className="cell-list">{licence.licenceStatusLabel}</span>;
     if (column === "issued") return <span className="date-cell">{displayDate(licence.issuedAt)}</span>;
     if (column === "endDate") return <span className="date-cell">{displayDate(licence.endDate)}</span>;
@@ -546,11 +546,11 @@ export default function MdallExplorerPage() {
           <label className="field">
             <span>Search field</span>
             <select value={mode} onChange={(event) => setMode(event.target.value as MdallSearchMode)}>
-              <option value="auto">Auto — company, licence and device</option>
+              <option value="auto">Auto (company, licence and device)</option>
               <option value="company">Company name or ID</option>
               <option value="licence">Licence name</option>
               <option value="licenceNumber">Licence number</option>
-              <option value="device">Device / trade name</option>
+              <option value="device">Device/trade name</option>
               <option value="identifier">Device identifier</option>
             </select>
           </label>
@@ -621,10 +621,10 @@ export default function MdallExplorerPage() {
             </div>
           </div>
           <div className="detail-stats"><div><span>First issued</span><b>{displayDate(selected.issuedAt)}</b></div><div><span>Risk class</span><b>{selected.riskClassLabel}</b></div><div><span>Status</span><b>{selected.licenceStatusLabel}</b></div><div><span>Devices</span><b>{selected.deviceDataStatus === "complete" ? selected.devices?.length ?? 0 : selected.deviceDataStatus === "error" ? "Not retrieved" : "Loading…"}</b></div></div>
-          <section className="detail-section"><h3><Landmark size={16} /> Licence</h3><dl className="fcc-detail-list"><div><dt>Licence number <small>MDALL source</small></dt><dd>{selected.licenceNumber}</dd></div><div><dt>Licence name <small>MDALL source</small></dt><dd>{selected.licenceName}</dd></div><div><dt>Licence type</dt><dd>{selected.licenceType || "—"}</dd></div><div><dt>Status</dt><dd>{selected.licenceStatusLabel} ({selected.licenceStatus || "—"})</dd></div><div><dt>Risk class</dt><dd>{selected.riskClassLabel}</dd></div><div><dt>First issued</dt><dd>{displayDate(selected.issuedAt)}</dd></div><div><dt>End date</dt><dd>{displayDate(selected.endDate)}</dd></div></dl></section>
-          <section className="detail-section"><h3><Building2 size={16} /> Company</h3><dl className="fcc-detail-list"><div><dt>Company name</dt><dd>{selected.companyName || "—"}</dd></div><div><dt>Company ID</dt><dd>{selected.companyId || "—"}</dd></div><div><dt>Address</dt><dd>{selected.company?.address || "—"}</dd></div><div><dt>Location</dt><dd>{mdallLocation(selected.company)}</dd></div></dl>{selected.companyId && <button className="secondary official-record-link" onClick={() => { setSelected(null); setSelectedCompany(String(selected.companyId)); }}><Building2 size={14} /> Open company profile</button>}</section>
+          <section className="detail-section"><h3><Landmark size={16} /> Licence</h3><dl className="fcc-detail-list"><div><dt>Licence number <small>MDALL source</small></dt><dd>{selected.licenceNumber}</dd></div><div><dt>Licence name <small>MDALL source</small></dt><dd>{selected.licenceName}</dd></div><div><dt>Licence type</dt><dd>{selected.licenceType || "–"}</dd></div><div><dt>Status</dt><dd>{selected.licenceStatusLabel} ({selected.licenceStatus || "–"})</dd></div><div><dt>Risk class</dt><dd>{selected.riskClassLabel}</dd></div><div><dt>First issued</dt><dd>{displayDate(selected.issuedAt)}</dd></div><div><dt>End date</dt><dd>{displayDate(selected.endDate)}</dd></div></dl></section>
+          <section className="detail-section"><h3><Building2 size={16} /> Company</h3><dl className="fcc-detail-list"><div><dt>Company name</dt><dd>{selected.companyName || "–"}</dd></div><div><dt>Company ID</dt><dd>{selected.companyId || "–"}</dd></div><div><dt>Address</dt><dd>{selected.company?.address || "–"}</dd></div><div><dt>Location</dt><dd>{mdallLocation(selected.company)}</dd></div></dl>{selected.companyId && <button className="secondary official-record-link" onClick={() => { setSelected(null); setSelectedCompany(String(selected.companyId)); }}><Building2 size={14} /> Open company profile</button>}</section>
           <section className="detail-section"><h3><PackageSearch size={16} /> Devices on this licence{selected.deviceDataStatus === "complete" ? ` (${selected.devices?.length ?? 0})` : ""}</h3>{selected.deviceDataStatus === "error" ? <div className="error-banner"><CircleAlert size={18} /><div><b>Device data was not retrieved</b><span>{selected.deviceDataError}</span></div><button className="secondary" onClick={() => setSelected((current) => current ? { ...current, deviceDataStatus: undefined, deviceDataError: undefined } : current)}>Retry</button></div> : selected.deviceDataStatus !== "complete" ? <p>Loading the complete {selected.state} MDALL device list…</p> : !selected.devices?.length ? <p>No {selected.state} devices are linked to this licence in the MDALL device dataset.</p> : <dl className="fcc-detail-list">{selected.devices.map((device) => <div key={device.deviceId}><dt>{device.tradeName}<small>Device ID {device.deviceId}{device.firstLicensedAt ? ` · added ${device.firstLicensedAt}` : ""}</small></dt><dd>{device.identifierDataError ? "Identifiers not retrieved" : device.identifiers?.length ? device.identifiers.join(", ") : "No active device identifiers returned"}</dd></div>)}</dl>}</section>
-          <section className="detail-section"><h3><CalendarDays size={16} /> Evidence / source</h3><dl className="fcc-detail-list"><div><dt>Regulatory source</dt><dd>{MDALL_SOURCE_LABEL}</dd></div><div><dt>Official search</dt><dd>Health Canada MDALL HTML search is POST-only; this dossier uses the documented JSON API.</dd></div><div><dt>Loaded in app</dt><dd>{new Date(selected.retrievedAt).toLocaleString([], dateTimeFormat)}</dd></div>{selected.lastRefreshAt && <div><dt>MDALL last refresh</dt><dd>{displayDate(selected.lastRefreshAt)}</dd></div>}</dl><a className="primary official-record-link" href={officialSearch} target="_blank" rel="noreferrer">Open official MDALL search <ExternalLink size={14} /></a><a className="secondary official-record-link" href={selected.sourceUrl} target="_blank" rel="noreferrer">View raw API response <ExternalLink size={14} /></a></section>
+          <section className="detail-section"><h3><CalendarDays size={16} /> Evidence/source</h3><dl className="fcc-detail-list"><div><dt>Regulatory source</dt><dd>{MDALL_SOURCE_LABEL}</dd></div><div><dt>Official search</dt><dd>Health Canada MDALL HTML search is POST-only; this dossier uses the documented JSON API.</dd></div><div><dt>Loaded in app</dt><dd>{new Date(selected.retrievedAt).toLocaleString([], dateTimeFormat)}</dd></div>{selected.lastRefreshAt && <div><dt>MDALL last refresh</dt><dd>{displayDate(selected.lastRefreshAt)}</dd></div>}</dl><a className="primary official-record-link" href={officialSearch} target="_blank" rel="noreferrer">Open official MDALL search <ExternalLink size={14} /></a><a className="secondary official-record-link" href={selected.sourceUrl} target="_blank" rel="noreferrer">View raw API response <ExternalLink size={14} /></a></section>
           <section className="detail-section raw-section"><details><summary>View raw MDALL licence <ChevronDown size={15} /></summary><pre>{JSON.stringify(selected.raw, null, 2)}</pre></details></section>
         </aside>
       </div>}
@@ -633,8 +633,8 @@ export default function MdallExplorerPage() {
         <aside className={`drawer${drawerWide ? " drawer-wide" : ""}`} aria-label="Health Canada MDALL company">
           <DrawerTop label="HEALTH CANADA MDALL COMPANY" wide={drawerWide} onToggleWide={() => setDrawerWide((wide) => !wide)} onClose={() => setSelectedCompany(null)} closeLabel="Close company profile" />
           <div className="drawer-hero"><span className="record-id">MDALL COMPANY</span><h2>{selectedCompanyGroup.companyName}</h2><p><MapPin size={15} /> {mdallLocation(selectedCompanyGroup.company)}</p></div>
-          <div className="detail-stats"><div><span>Licences</span><b>{selectedCompanyGroup.licenceCount}</b></div><div><span>Most recent</span><b>{displayDate(selectedCompanyGroup.latestIssued)}</b></div><div><span>Company ID</span><b>{selectedCompanyGroup.companyId || "—"}</b></div></div>
-          <section className="detail-section"><h3><Building2 size={16} /> Overview</h3><dl className="fcc-detail-list"><div><dt>Company</dt><dd>{selectedCompanyGroup.companyName}</dd></div><div><dt>Company ID</dt><dd>{selectedCompanyGroup.companyId || "—"}</dd></div><div><dt>Address</dt><dd>{selectedCompanyGroup.company?.address || "—"}</dd></div></dl></section>
+          <div className="detail-stats"><div><span>Licences</span><b>{selectedCompanyGroup.licenceCount}</b></div><div><span>Most recent</span><b>{displayDate(selectedCompanyGroup.latestIssued)}</b></div><div><span>Company ID</span><b>{selectedCompanyGroup.companyId || "–"}</b></div></div>
+          <section className="detail-section"><h3><Building2 size={16} /> Overview</h3><dl className="fcc-detail-list"><div><dt>Company</dt><dd>{selectedCompanyGroup.companyName}</dd></div><div><dt>Company ID</dt><dd>{selectedCompanyGroup.companyId || "–"}</dd></div><div><dt>Address</dt><dd>{selectedCompanyGroup.company?.address || "–"}</dd></div></dl></section>
           <section className="detail-section"><h3><Landmark size={16} /> Licences</h3><div className="profile-records">{selectedCompanyGroup.licences.map((licence) => <button key={`${licence.licenceNumber}-${licence.state}-${licence.endDate || "open"}`} onClick={() => { setSelectedCompany(null); setSelected(licence); }}><b>{licence.licenceNumber}</b><span>{licence.licenceName} · {displayDate(licence.issuedAt)}</span></button>)}</div></section>
           <section className="detail-section"><h3><Database size={16} /> Source</h3><a className="primary official-record-link" href={officialSearch} target="_blank" rel="noreferrer">Open official MDALL search <ExternalLink size={14} /></a></section>
         </aside>

@@ -66,14 +66,14 @@ type MatrixColumn = "productCode" | "deviceType" | "company" | "listedDeviceCoun
 
 const RECORD_COLUMN_OPTIONS: { key: RecordColumn; label: string; hint: string }[] = [
   { key: "establishment", label: "Establishment", hint: "Registered facility and its role" },
-  { key: "ownerOperator", label: "Owner / operator", hint: "Parent company or legal operator" },
+  { key: "ownerOperator", label: "Owner/operator", hint: "Parent company or legal operator" },
   { key: "primaryDevice", label: "Device type", hint: "First matching FDA device type" },
   { key: "productCodes", label: "Codes", hint: "Matching FDA product codes" },
   { key: "listedProducts", label: "Listed", hint: "Matching product entries on the listing" },
   { key: "tradeNames", label: "Trade names", hint: "Proprietary device names" },
   { key: "location", label: "Location", hint: "City, state and country" },
   { key: "deviceClass", label: "Class", hint: "FDA regulatory class" },
-  { key: "premarket", label: "510(k) / PMA", hint: "Premarket submission behind the listing" },
+  { key: "premarket", label: "510(k)/PMA", hint: "Premarket submission behind the listing" },
   { key: "expiry", label: "Expiry", hint: "Registration expiry year" },
   { key: "registrationNumber", label: "Registration #", hint: "FDA registration number" },
   { key: "feiNumber", label: "FEI", hint: "FDA establishment identifier" },
@@ -82,7 +82,7 @@ const RECORD_COLUMN_OPTIONS: { key: RecordColumn; label: string; hint: string }[
 const MATRIX_COLUMN_OPTIONS: { key: MatrixColumn; label: string; hint: string }[] = [
   { key: "productCode", label: "Code", hint: "FDA product code" },
   { key: "deviceType", label: "Device type", hint: "FDA device classification name" },
-  { key: "company", label: "Company", hint: "Owner / operator" },
+  { key: "company", label: "Company", hint: "Owner/operator" },
   { key: "listedDeviceCount", label: "Devices", hint: "Unique proprietary names for this company and code" },
   { key: "registeredDevices", label: "Registered devices", hint: "Unique proprietary device names" },
   { key: "registrations", label: "Registrations", hint: "Distinct FDA registration records" },
@@ -127,7 +127,7 @@ function initialStateFromUrl() {
 }
 
 function classBadge(value?: string) {
-  return <span className={`nx-class c${value || "u"}`}>{value ? `Class ${value}` : "—"}</span>;
+  return <span className={`nx-class c${value || "u"}`}>{value ? `Class ${value}` : "–"}</span>;
 }
 
 export default function FdaExplorerNext() {
@@ -175,11 +175,11 @@ export default function FdaExplorerNext() {
     ? (filters.codeMatch === "all"
       ? (filters.productCodes.length > 1
         ? "All codes: only companies whose listings cover every selected code."
-        : "All codes needs two or more codes — add another to require every code per company.")
+        : "All codes needs two or more codes. Add another to require every code per company.")
       : "Any code: companies with a listing for at least one selected code.")
     : filters.productCodes.length > 1
       ? "Listings match any selected code. Company + devices can require every code per company."
-      : "Type product codes separated by commas or spaces. Press / to jump to search.";
+      : "Type product codes separated by commas or spaces. Press/to jump to search.";
 
   /** Company + devices groups; with ALL, only companies covering every selected code survive. */
   const matrixRows = useMemo(
@@ -504,7 +504,7 @@ export default function FdaExplorerNext() {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 1600);
     } catch {
-      setError("Could not copy the link — copy it from the address bar instead.");
+      setError("Copy the link from the address bar.");
     }
   };
 
@@ -637,7 +637,7 @@ export default function FdaExplorerNext() {
               ))}
             </div>
           )}
-          <button type="button" className={`nx-preset ${presetActive ? "on" : ""}`} onClick={togglePreset} aria-pressed={presetActive} title={PRESET.map((p) => `${p.code} — ${p.name}`).join("\n")}>
+          <button type="button" className={`nx-preset ${presetActive ? "on" : ""}`} onClick={togglePreset} aria-pressed={presetActive} title={PRESET.map((p) => `${p.code} · ${p.name}`).join("\n")}>
             <Ear size={13} /> Hearing aids · 6 {presetActive && <Check size={12} />}
           </button>
           <span className="nx-divider" />
@@ -658,7 +658,7 @@ export default function FdaExplorerNext() {
           <details ref={morePicker} className="nx-pop left">
             <summary className={`nx-select ${moreCount ? "on" : ""}`}><SlidersHorizontal size={13} /> More{moreCount ? ` · ${moreCount}` : ""} <ChevronDown size={13} /></summary>
             <div className="nx-pop-menu">
-              <label className="nx-field"><span>State / region code</span><input value={filters.state} onChange={(e) => setFilters({ ...filters, state: e.target.value.toUpperCase().slice(0, 3) })} placeholder="CA" maxLength={3} onKeyDown={(e) => e.key === "Enter" && searchNow()} /></label>
+              <label className="nx-field"><span>State/region code</span><input value={filters.state} onChange={(e) => setFilters({ ...filters, state: e.target.value.toUpperCase().slice(0, 3) })} placeholder="CA" maxLength={3} onKeyDown={(e) => e.key === "Enter" && searchNow()} /></label>
               <label className="nx-field"><span>Establishment role</span><select value={filters.establishment} onChange={(e) => setFilters({ ...filters, establishment: e.target.value })}><option value="">All roles</option>{ESTABLISHMENT_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label>
             </div>
           </details>
@@ -708,7 +708,7 @@ export default function FdaExplorerNext() {
               <p>{datasetTotal ? `${datasetTotal.toLocaleString()} listings` : "openFDA"}{datasetUpdated ? ` · FDA data as of ${datasetUpdated}` : ""}. Pick a starting point or type codes and keywords above.</p>
               <div className="nx-quick">
                 <button type="button" onClick={() => applyFilters({ ...EMPTY_FILTERS, productCodes: [...PRESET_CODES] })}><b>Hearing-aid competitors</b><span>The six tracked codes: <code>{PRESET_CODES.join(" · ")}</code>.</span></button>
-                <button type="button" onClick={() => applyFilters({ ...EMPTY_FILTERS, productCodes: ["QDD", "QUH"], codeMatch: "all" }, "matrix")}><b>Companies with QDD + QUH</b><span>Owner / operators whose listings cover both self-fitting codes.</span></button>
+                <button type="button" onClick={() => applyFilters({ ...EMPTY_FILTERS, productCodes: ["QDD", "QUH"], codeMatch: "all" }, "matrix")}><b>Companies with QDD + QUH</b><span>Owner/operators whose listings cover both self-fitting codes.</span></button>
                 <button type="button" onClick={() => applyFilters({ ...EMPTY_FILTERS, keyword: "Sonova" })}><b>Sonova listings</b><span>Every record that names Sonova.</span></button>
                 <button type="button" onClick={() => runSearch(0)}><b>Browse everything</b><span>Page through the whole registry, newest openFDA order.</span></button>
               </div>
@@ -718,7 +718,7 @@ export default function FdaExplorerNext() {
               <PackageSearch size={30} />
               <h2>{allTogether && records.length ? "No company holds every code." : "No listings match."}</h2>
               {allTogether && records.length ? (
-                <p>No owner / operator has listings covering all of <b>{appliedCodesLabel}</b>. {anyCompanies.toLocaleString()} {anyCompanies === 1 ? "company holds" : "companies hold"} at least one of them — switch to <b>Any code</b> to see them.</p>
+                <p>No owner/operator has listings covering all of <b>{appliedCodesLabel}</b>. {anyCompanies.toLocaleString()} {anyCompanies === 1 ? "company holds" : "companies hold"} at least one of them. Switch to <b>Any code</b> to see them.</p>
               ) : (
                 <p>Nothing in the openFDA registration and listing dataset matches this combination. Try fewer filters, another country, or double-check the product codes.</p>
               )}
@@ -733,7 +733,7 @@ export default function FdaExplorerNext() {
                 <div className="nx-matrix-note">
                   <span><Building2 size={13} /> <b>{matrixCompanies.toLocaleString()}</b> {matrixCompanies === 1 ? "company" : "companies"} · <b>{matrixRows.length.toLocaleString()}</b> code groups from <b>{records.length.toLocaleString()}</b> listings</span>
                   {allTogether && <span><Layers size={13} /> only companies whose listings cover {appliedCodesLabel} are shown</span>}
-                  {total > MATRIX_FETCH_CAP && <span>first {MATRIX_FETCH_CAP.toLocaleString()} of {total.toLocaleString()} matches — coverage beyond that is not checked</span>}
+                  {total > MATRIX_FETCH_CAP && <span>first {MATRIX_FETCH_CAP.toLocaleString()} of {total.toLocaleString()} matches · coverage beyond that is not checked</span>}
                   <span>Devices counts unique proprietary names · Excel fetches every available match</span>
                 </div>
               )}
@@ -742,14 +742,14 @@ export default function FdaExplorerNext() {
                   <table className="nx-table">
                     <thead><tr>
                       {recordColumns.includes("establishment") && <th>Establishment</th>}
-                      {recordColumns.includes("ownerOperator") && <th>Owner / operator</th>}
+                      {recordColumns.includes("ownerOperator") && <th>Owner/operator</th>}
                       {recordColumns.includes("primaryDevice") && <th>Device type</th>}
                       {recordColumns.includes("productCodes") && <th>Codes</th>}
                       {recordColumns.includes("listedProducts") && <th className="nx-num">Listed</th>}
                       {recordColumns.includes("tradeNames") && <th>Trade names</th>}
                       {recordColumns.includes("location") && <th>Location</th>}
                       {recordColumns.includes("deviceClass") && <th>Class</th>}
-                      {recordColumns.includes("premarket") && <th>510(k) / PMA</th>}
+                      {recordColumns.includes("premarket") && <th>510(k)/PMA</th>}
                       {recordColumns.includes("expiry") && <th>Expiry</th>}
                       {recordColumns.includes("registrationNumber") && <th>Registration #</th>}
                       {recordColumns.includes("feiNumber") && <th>FEI</th>}
@@ -765,17 +765,17 @@ export default function FdaExplorerNext() {
                         return (
                           <tr key={`${item.registration?.registration_number || "record"}-${index}`} className={isSelected ? "selected" : ""} onClick={() => setSelected(isSelected ? null : item)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && setSelected(item)} aria-selected={isSelected}>
                             {recordColumns.includes("establishment") && <td><b>{firmName(item)}</b><span className="sub">{item.establishment_type?.[0] || "Role not listed"}</span></td>}
-                            {recordColumns.includes("ownerOperator") && <td><b>{companyName(item)}</b><span className="sub">Operator {item.registration?.owner_operator?.owner_operator_number || "—"}</span></td>}
+                            {recordColumns.includes("ownerOperator") && <td><b>{companyName(item)}</b><span className="sub">Operator {item.registration?.owner_operator?.owner_operator_number || "–"}</span></td>}
                             {recordColumns.includes("primaryDevice") && <td><b>{primary?.openfda?.device_name || item.proprietary_name?.[0] || "Unspecified device"}</b><span className="sub">{primary?.openfda?.medical_specialty_description || "Specialty unavailable"}</span></td>}
-                            {recordColumns.includes("productCodes") && <td>{codes.length ? codes.slice(0, 4).map((code) => <span key={code} className="nx-code">{code}</span>) : <span className="nx-code dim">—</span>}{codes.length > 4 && <span className="nx-code dim">+{codes.length - 4}</span>}</td>}
+                            {recordColumns.includes("productCodes") && <td>{codes.length ? codes.slice(0, 4).map((code) => <span key={code} className="nx-code">{code}</span>) : <span className="nx-code dim">–</span>}{codes.length > 4 && <span className="nx-code dim">+{codes.length - 4}</span>}</td>}
                             {recordColumns.includes("listedProducts") && <td className="nx-num"><b>{shown.length.toLocaleString()}</b><span className="sub">{productFilterActive(appliedFilters) ? `of ${item.products?.length || 0}` : "entries"}</span></td>}
                             {recordColumns.includes("tradeNames") && <td><div className="nx-names">{tradeNames.length ? tradeNames.slice(0, 3).map((name) => <span key={name} title={name}>{name}</span>) : <em>None listed</em>}{tradeNames.length > 3 && <em>+{tradeNames.length - 3} more</em>}</div></td>}
                             {recordColumns.includes("location") && <td>{locationSummary(item)}</td>}
                             {recordColumns.includes("deviceClass") && <td>{classBadge(primary?.openfda?.device_class)}</td>}
-                            {recordColumns.includes("premarket") && <td className="nx-mono">{premarketSummary(item) || "—"}</td>}
-                            {recordColumns.includes("expiry") && <td className="nx-mono">{item.registration?.reg_expiry_date_year || "—"}</td>}
-                            {recordColumns.includes("registrationNumber") && <td className="nx-mono">{item.registration?.registration_number || "—"}</td>}
-                            {recordColumns.includes("feiNumber") && <td className="nx-mono">{item.registration?.fei_number || "—"}</td>}
+                            {recordColumns.includes("premarket") && <td className="nx-mono">{premarketSummary(item) || "–"}</td>}
+                            {recordColumns.includes("expiry") && <td className="nx-mono">{item.registration?.reg_expiry_date_year || "–"}</td>}
+                            {recordColumns.includes("registrationNumber") && <td className="nx-mono">{item.registration?.registration_number || "–"}</td>}
+                            {recordColumns.includes("feiNumber") && <td className="nx-mono">{item.registration?.fei_number || "–"}</td>}
                           </tr>
                         );
                       })}
@@ -808,10 +808,10 @@ export default function FdaExplorerNext() {
                           {matrixColumns.includes("registrations") && <td className="nx-num"><b>{row.registrations.toLocaleString()}</b></td>}
                           {matrixColumns.includes("productListings") && <td className="nx-num"><b>{row.productListings.toLocaleString()}</b></td>}
                           {matrixColumns.includes("establishments") && <td className="nx-num"><b>{row.establishments.toLocaleString()}</b></td>}
-                          {matrixColumns.includes("deviceClass") && <td>{row.deviceClasses.length ? row.deviceClasses.map((value) => <span key={value}>{classBadge(value)} </span>) : "—"}</td>}
-                          {matrixColumns.includes("specialty") && <td>{row.specialties.join(" · ") || "—"}</td>}
-                          {matrixColumns.includes("countries") && <td>{row.countries.length ? row.countries.map((value) => <span key={value} className="nx-code dim">{value}</span>) : "—"}</td>}
-                          {matrixColumns.includes("latestListing") && <td className="nx-mono">{row.latestListing || "—"}</td>}
+                          {matrixColumns.includes("deviceClass") && <td>{row.deviceClasses.length ? row.deviceClasses.map((value) => <span key={value}>{classBadge(value)} </span>) : "–"}</td>}
+                          {matrixColumns.includes("specialty") && <td>{row.specialties.join(" · ") || "–"}</td>}
+                          {matrixColumns.includes("countries") && <td>{row.countries.length ? row.countries.map((value) => <span key={value} className="nx-code dim">{value}</span>) : "–"}</td>}
+                          {matrixColumns.includes("latestListing") && <td className="nx-mono">{row.latestListing || "–"}</td>}
                         </tr>
                       ))}
                     </tbody>
@@ -827,18 +827,18 @@ export default function FdaExplorerNext() {
           <aside className="nx-detail" aria-label="Listing details">
             <div className="nx-detail-head">
               <div>
-                <span className="nx-eyebrow">Listing · REG {selected.registration?.registration_number || "—"}</span>
+                <span className="nx-eyebrow">Listing · REG {selected.registration?.registration_number || "–"}</span>
                 <h2>{firmName(selected)}</h2>
                 <p><MapPin size={12} /> {locationSummary(selected)}{selected.registration?.owner_operator?.firm_name && selected.registration.owner_operator.firm_name !== firmName(selected) ? ` · ${selected.registration.owner_operator.firm_name}` : ""}</p>
               </div>
               <button type="button" className="nx-btn icon" onClick={() => setSelected(null)} aria-label="Close details"><X size={15} /></button>
             </div>
             <div className="nx-kv">
-              <div><span>Registration #</span><b>{selected.registration?.registration_number || "—"}</b></div>
-              <div><span>FEI number</span><b>{selected.registration?.fei_number || "—"}</b></div>
-              <div><span>510(k) / PMA</span><b>{premarketSummary(selected) || "—"}</b></div>
-              <div><span>Expiry year</span><b>{selected.registration?.reg_expiry_date_year || "—"}</b></div>
-              <div><span>Owner / operator</span><b className="sans">{companyName(selected)}</b></div>
+              <div><span>Registration #</span><b>{selected.registration?.registration_number || "–"}</b></div>
+              <div><span>FEI number</span><b>{selected.registration?.fei_number || "–"}</b></div>
+              <div><span>510(k)/PMA</span><b>{premarketSummary(selected) || "–"}</b></div>
+              <div><span>Expiry year</span><b>{selected.registration?.reg_expiry_date_year || "–"}</b></div>
+              <div><span>Owner/operator</span><b className="sans">{companyName(selected)}</b></div>
               <div><span>Products on listing</span><b>{selected.products?.length || 0}</b></div>
             </div>
             <section className="nx-detail-section">
@@ -849,9 +849,9 @@ export default function FdaExplorerNext() {
               <h3><PackageSearch size={13} /> Device listings{productFilterActive(appliedFilters) && <i>{drawerProducts.filter((entry) => entry.matches).length} of {drawerProducts.length} match filter</i>}</h3>
               {drawerProducts.length ? drawerProducts.map(({ product, matches }, index) => (
                 <article key={`${product.product_code}-${index}`} className={`nx-product ${productFilterActive(appliedFilters) && !matches ? "dim" : ""}`}>
-                  <div><span className="nx-code">{product.product_code || "—"}</span>{classBadge(product.openfda?.device_class)}{productFilterActive(appliedFilters) && matches && <span className="nx-tag">Match</span>}</div>
+                  <div><span className="nx-code">{product.product_code || "–"}</span>{classBadge(product.openfda?.device_class)}{productFilterActive(appliedFilters) && matches && <span className="nx-tag">Match</span>}</div>
                   <h4>{product.openfda?.device_name || "Unnamed device"}</h4>
-                  <p>{product.openfda?.medical_specialty_description || "Specialty unavailable"} · Regulation {product.openfda?.regulation_number || "—"}{product.created_date ? ` · Listed ${product.created_date}` : ""}</p>
+                  <p>{product.openfda?.medical_specialty_description || "Specialty unavailable"} · Regulation {product.openfda?.regulation_number || "–"}{product.created_date ? ` · Listed ${product.created_date}` : ""}</p>
                 </article>
               )) : <p>No device listings attached.</p>}
             </section>
@@ -871,7 +871,7 @@ export default function FdaExplorerNext() {
       <footer className="nx-status">
         <span className="nx-dot" aria-hidden="true" />
         <span className="nx-live">openFDA live</span>
-        {datasetUpdated && <span title="The date openFDA last rebuilt this dataset — newer records aren't published yet.">FDA data as of {datasetUpdated}</span>}
+        {datasetUpdated && <span title="The date openFDA last rebuilt this dataset. Newer records aren't published yet.">FDA data as of {datasetUpdated}</span>}
         {fetchedAt && <span title="When this page last called the live API.">Pulled {fetchedAt.toLocaleString([], timeFormat)}</span>}
         {datasetTotal > 0 && <span>{datasetTotal.toLocaleString()} listings in dataset</span>}
         <div className="right">

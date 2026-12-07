@@ -19,8 +19,7 @@ import { PART_LABELS, type GazetteItem, type GazettePart, itemHeadings, proxyUrl
 import { type PartStatus, loadBodies, loadGazette, sinceWeeks } from "../gazette-service";
 import {
   COOCCURRENCE,
-  DEFAULT_CONFIG,
-  INTERNAL_REVIEW_CONFIG,
+  GAZETTE_REVIEW_CONFIG,
   DEFAULT_PROFILE_ID,
   GROUP_LABELS,
   PRIORITIES,
@@ -42,7 +41,6 @@ type Scored = { item: GazetteItem; rel: Relevance };
 type SortMode = "relevance" | "date";
 type Cache = { version: number; savedAt: string; checkedAt: string; updatedAt: string; parts: GazettePart[]; weeks: number; statuses: PartStatus[]; items: GazetteItem[] };
 
-const SCORING_CONFIG = import.meta.env.MODE === "internal" ? INTERNAL_REVIEW_CONFIG : DEFAULT_CONFIG;
 const PART_ORDER: GazettePart[] = ["I", "II", "III"];
 const WEEK_OPTIONS = [4, 8, 13, 26];
 const CACHE_KEY = "nx-gazette-cache-v2";
@@ -127,7 +125,7 @@ function snippet(body: string | undefined, terms: string[]) {
 }
 
 function formatTime(iso: string) {
-  if (!iso) return "—";
+  if (!iso) return "–";
   return new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
@@ -174,7 +172,7 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
       .filter((item) => item.bodyStatus === "none" && !!item.bodyUrl)
       .map((item) => {
         const input = { title: item.title, headings: itemHeadings(item), depth: "title" as const };
-        const preliminary = Math.max(scoreText(input, general, SCORING_CONFIG).score, scoreText(input, hearing, SCORING_CONFIG).score);
+        const preliminary = Math.max(scoreText(input, general, GAZETTE_REVIEW_CONFIG).score, scoreText(input, hearing, GAZETTE_REVIEW_CONFIG).score);
         const structural = item.part === "II" || /proposed regulations|orders in council/i.test(item.section);
         const listNotice = isDomesticSubstancesNotice(item.title);
         return { item, preliminary, listNotice, eligible: listNotice || structural || preliminary >= DEEPEN_THRESHOLD };
@@ -278,7 +276,7 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
     return items.map((item) => {
       const hit = cache.get(item.id);
       if (hit?.item === item && hit.profileId === profile.id) return { item, rel: hit.rel };
-      const rel = scoreText({ title: item.title, headings: itemHeadings(item), body: item.body, depth: item.bodyStatus === "loaded" ? "full" : "title" }, profile, SCORING_CONFIG);
+      const rel = scoreText({ title: item.title, headings: itemHeadings(item), body: item.body, depth: item.bodyStatus === "loaded" ? "full" : "title" }, profile, GAZETTE_REVIEW_CONFIG);
       cache.set(item.id, { profileId: profile.id, item, rel });
       return { item, rel };
     });
@@ -331,7 +329,7 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 1600);
     } catch {
-      setError("Could not copy the link — copy it from the address bar instead.");
+      setError("Copy the link from the address bar.");
     }
   };
 
@@ -340,7 +338,7 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
     sheetName: "Gazette items",
     columns: [
       { header: "Priority", width: 10 }, { header: "Score", type: "number", width: 7 }, { header: "Part", width: 7 }, { header: "Date", type: "date", width: 12 },
-      { header: "Title", width: 60 }, { header: "Section", width: 22 }, { header: "Organization", width: 28 }, { header: "Act / enabling statute", width: 32 },
+      { header: "Title", width: 60 }, { header: "Section", width: 22 }, { header: "Organization", width: 28 }, { header: "Act/enabling statute", width: 32 },
       { header: "Registration", width: 14 }, { header: "Topics", width: 26 }, { header: "Why (app-generated)", width: 60 }, { header: "Matched concepts", width: 40 }, { header: "Text scored", width: 10 }, { header: "Official link", type: "link", width: 40 },
     ],
     rows: visible.map(({ item, rel }) => [
@@ -390,16 +388,17 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
         <section id={rulesId} className="nx-gz-rules" aria-label="Ranking rules" tabIndex={0} hidden={!rulesOpen}>
           <div className="nx-pop-head"><b>{profile.name}</b></div>
           <p>{profile.description}</p>
-          <p>Points per matched unit: title ×{DEFAULT_CONFIG.location.title}, headings ×{DEFAULT_CONFIG.location.headings}, text ×{DEFAULT_CONFIG.location.body}; repeats count {DEFAULT_CONFIG.repetition.join(" / ")}; weak generic terms are scaled ×{DEFAULT_CONFIG.weakDamping} without device context and ×{DEFAULT_CONFIG.weakContextBoost} with it. Bands: {SCORING_CONFIG.bands.filter(({ min }) => min > 0).map(({ priority, min }) => priority + " ≥ " + min).join(", ")}.</p>
-          {SCORING_CONFIG.conservativeReview && <p>Critical also requires a direct medical-device rule or obligation. Cards show up to two topics supported by the title or a materials rule. Open Details to see all keyword matches.</p>}
+          <p>Title matches count most, followed by headings and full text. Repeated terms count less. Generic terms carry less weight without a device reference.</p>
+          <p>Priority thresholds: {GAZETTE_REVIEW_CONFIG.bands.filter(({ min }) => min > 0).map(({ priority, min }) => priority + " ≥ " + min).join(", ")}.</p>
+          <p>Critical also requires a direct medical-device rule or obligation. Cards show up to two topics supported by the title or a materials rule. Open Details to see all keyword matches.</p>
           <h4>Notice scope and materials</h4>
-          <p>{SCORING_CONFIG.conservativeReview ? "Domestic Substances List additions are flagged for materials and supplier review." : "Domestic Substances List additions rank High for a materials and supplier review."} Unconfirmed changes stay at least Medium while the official text is checked. Removal-only notices rank Low. Updates to an existing listing and significant new activity conditions receive separate review signals.</p>
+          <p>Review Domestic Substances List additions with your materials and supplier teams. Unconfirmed changes stay at least Medium while the official text is checked. Removal-only notices rank Low. Updates to an existing listing and significant new activity conditions receive separate review signals.</p>
           <p>Drug and cannabis notices without a direct device obligation rank lower in Hearing Aids. Notices that directly affect devices keep their device relevance.</p>
-          {TOPIC_GROUPS.filter((group) => DEFAULT_CONFIG.concepts.some((concept) => concept.group === group)).map((group) => (
+          {TOPIC_GROUPS.filter((group) => GAZETTE_REVIEW_CONFIG.concepts.some((concept) => concept.group === group)).map((group) => (
             <div key={group}>
               <h4>{GROUP_LABELS[group]}</h4>
               <ul>
-                {DEFAULT_CONFIG.concepts.filter((concept) => concept.group === group).map((concept) => {
+                {GAZETTE_REVIEW_CONFIG.concepts.filter((concept) => concept.group === group).map((concept) => {
                   const boost = profile.boosts[concept.id] ?? 1;
                   return <li key={concept.id}><span style={{ color: "inherit" }}>{concept.label}{concept.weak && !(profile.unweaken || []).includes(concept.id) ? " (weak)" : ""}</span><span>{Math.round(concept.weight * boost * 10) / 10}{boost !== 1 ? ` (×${boost})` : ""}</span></li>;
                 })}
@@ -409,7 +408,7 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
           <h4>Bonuses when found together</h4>
           <ul>{[...COOCCURRENCE, ...(profile.extraCooccurrence || [])].map((rule) => <li key={rule.id}><span style={{ color: "inherit" }}>{rule.label}</span><span>+{rule.bonus}</span></li>)}</ul>
           <h4>Conservative penalties</h4>
-          <ul>{DEFAULT_CONFIG.concepts.filter((concept) => concept.group === "negative").map((concept) => <li key={concept.id}><span style={{ color: "inherit" }}>{concept.label}</span><span>{concept.weight} per unit</span></li>)}</ul>
+          <ul>{GAZETTE_REVIEW_CONFIG.concepts.filter((concept) => concept.group === "negative").map((concept) => <li key={concept.id}><span style={{ color: "inherit" }}>{concept.label}</span><span>{concept.weight} per unit</span></li>)}</ul>
         </section>
       </header>
 
@@ -453,7 +452,7 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
           <div className="nx-empty">
             <ScrollText size={30} />
             <h2>{inWindow.length ? "Nothing matches these filters." : "No Gazette items loaded yet."}</h2>
-            <p>{inWindow.length ? "Every item stays available — widen the priority or topic filters, or clear the search." : "The page reads the official Canada Gazette pages through the site's relay. Use Check now to try again."}</p>
+            <p>{inWindow.length ? "Broaden the filters or clear the search to see more results." : "Select Check now to try again."}</p>
             <div className="nx-empty-actions">{inWindow.length ? <button type="button" className="nx-btn primary" onClick={showAll}>Show all</button> : <button type="button" className="nx-btn primary" onClick={() => refresh(parts, weeks)}>Check now</button>}</div>
           </div>
         )}
@@ -477,9 +476,8 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
                 <h3><a href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalLink size={11} /></a></h3>
                 {(item.organization || item.act || item.enablingActs.length > 0) && <p className="nx-gz-context">{[item.organization, item.act || item.enablingActs.join("; ")].filter(Boolean).join(" · ")}</p>}
                 <p className="nx-gz-why"><b>Why ranked here:</b> {rel.reasons.slice(0, 3).join(" · ")}</p>
-                {(rel.topics.length > 0 || !SCORING_CONFIG.conservativeReview) && <div className="nx-gz-tags">
+                {rel.topics.length > 0 && <div className="nx-gz-tags">
                   {rel.topics.map((topic) => <span key={topic} className={`nx-gz-topic t-${topic}`}>{GROUP_LABELS[topic]}</span>)}
-                  {!SCORING_CONFIG.conservativeReview && rel.matches.filter((match) => match.points >= 1).slice(0, 6).map((match) => <span key={match.conceptId} className="nx-gz-concept" title={`${match.terms.join(", ")} · +${match.points}`}>{match.label}</span>)}
                 </div>}
                 <div className="nx-gz-actions">
                   <button type="button" className="nx-linklike" onClick={() => setExpanded(open ? null : item.id)}>{open ? "Hide details" : "Details"}</button>
@@ -496,15 +494,15 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
                         {rel.matches.map((match) => (
                           <tr key={match.conceptId}><td>{match.label}{match.damped ? " (damped)" : ""}</td><td>{GROUP_LABELS[match.group]}</td><td>{[match.title > 0 && "title", match.headings > 0 && "headings", match.body > 0 && "text"].filter(Boolean).join(", ")}</td><td>{match.terms.join(", ")}</td><td className="nx-num">+{match.points}</td></tr>
                         ))}
-                        {rel.bonuses.map((bonus) => <tr key={bonus.label}><td>{bonus.label}</td><td>Together</td><td>—</td><td>—</td><td className="nx-num">+{bonus.points}</td></tr>)}
-                        {rel.penalties.map((penalty) => <tr key={penalty.label}><td>{penalty.label}</td><td>Unrelated topic</td><td>—</td><td>—</td><td className="nx-num">{penalty.points}</td></tr>)}
+                        {rel.bonuses.map((bonus) => <tr key={bonus.label}><td>{bonus.label}</td><td>Together</td><td>–</td><td>–</td><td className="nx-num">+{bonus.points}</td></tr>)}
+                        {rel.penalties.map((penalty) => <tr key={penalty.label}><td>{penalty.label}</td><td>Unrelated topic</td><td>–</td><td>–</td><td className="nx-num">{penalty.points}</td></tr>)}
                         <tr><td colSpan={4}><b>Text points → base relevance</b></td><td className="nx-num"><b>{rel.raw} → {rel.baseScore}</b></td></tr>
                         {rel.adjustments.map((adjustment) => (
                           <tr key={adjustment.label}><td colSpan={4}>{adjustment.label}</td><td className="nx-num">{adjustment.from} → {adjustment.to}</td></tr>
                         ))}
                       </tbody>
                     </table>
-                    {detail ? <p className="nx-gz-snippet">{detail.before}{detail.hit && <mark>{detail.hit}</mark>}{detail.after}</p> : <p className="nx-muted">{item.bodyStatus === "unavailable" ? "Full text is not available through the Gazette site for this item (Part III Acts are published by Justice Canada)." : "Full text not loaded yet — scoring used the title and headings."}</p>}
+                    {detail ? <p className="nx-gz-snippet">{detail.before}{detail.hit && <mark>{detail.hit}</mark>}{detail.after}</p> : <p className="nx-muted">{item.bodyStatus === "unavailable" ? "Full text is not available through the Gazette site for this item (Part III Acts are published by Justice Canada)." : "The score uses the title and headings. Full text has not been loaded."}</p>}
                   </div>
                 )}
               </div>
@@ -514,7 +512,7 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
       </div>
 
       <footer className="nx-gz-disclaimer">
-        Official Gazette information (part, date, title, organization, registration and links) comes from gazette.gc.ca and is shown as published. Priority, score, topics and explanations are generated by the configurable keyword rules of this app to order reading; they are not a legal or regulatory conclusion, and every item remains listed regardless of rank.
+        Publication details come from the Canada Gazette. Use the priority and topic labels to decide what to read first. Open the official source to check what applies.
       </footer>
     </>
   );

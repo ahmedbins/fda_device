@@ -66,7 +66,7 @@ function todayIso() {
 }
 
 function displayDate(value?: string) {
-  if (!value) return "—";
+  if (!value) return "–";
   return new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
 }
 
@@ -197,9 +197,9 @@ export default function IeceeMonitorPage() {
     <tr key={`${certificate.id}-${dateField}`}>
       <td className="date-cell">{displayDate(certificate[dateField])}</td>
       <td><a href={explorerLink(`"${certificate.refNumber}"`)} className="fcc-id">{certificate.refNumber}</a><span>{certificate.typeLabel}{dateField === "updatedAt" && certificate.issuedAt ? ` · issued ${displayDate(certificate.issuedAt)}` : ""}</span></td>
-      <td><a href={explorerLink(`"${certificate.manufacturer}"`)}>{certificate.manufacturer || "—"}</a><span>{certificate.trademark || ""}</span></td>
-      <td className="wrap-cell"><b>{certificate.subject || "—"}</b><span>{certificate.categories.map((code) => ieceeCategoryName(code) ? `${code} · ${ieceeCategoryName(code)}` : code).join("; ") || "No category"}{certificate.standards.length ? ` · ${certificate.standards.slice(0, 3).join(", ")}${certificate.standards.length > 3 ? "…" : ""}` : ""}</span></td>
-      <td className="wrap-cell"><b>{certificate.ncb || "—"}</b><span className={`iecee-status ${certificate.status.toLowerCase() || "unknown"}`}>{certificate.statusLabel}</span></td>
+      <td><a href={explorerLink(`"${certificate.manufacturer}"`)}>{certificate.manufacturer || "–"}</a><span>{certificate.trademark || ""}</span></td>
+      <td className="wrap-cell"><b>{certificate.subject || "–"}</b><span>{certificate.categories.map((code) => ieceeCategoryName(code) ? `${code} · ${ieceeCategoryName(code)}` : code).join("; ") || "No category"}{certificate.standards.length ? ` · ${certificate.standards.slice(0, 3).join(", ")}${certificate.standards.length > 3 ? "…" : ""}` : ""}</span></td>
+      <td className="wrap-cell"><b>{certificate.ncb || "–"}</b><span className={`iecee-status ${certificate.status.toLowerCase() || "unknown"}`}>{certificate.statusLabel}</span></td>
       <td><a className="ext-link" href={certificate.url} target="_blank" rel="noreferrer">Certificate <ExternalLink size={11} /></a></td>
     </tr>
   );
@@ -257,13 +257,13 @@ export default function IeceeMonitorPage() {
       <section className="monitor-section" aria-label="Updated IECEE certificates">
         <div className="section-head"><h2><RefreshCw size={17} /> Older certificates updated</h2><div className="section-tools"><span className="section-count">{modified.length} in window</span></div></div>
         {!modified.length ? <div className="section-empty"><b>No older certificates were updated in the {windowLabel}.</b> This list uses the last-update timestamp IECEE records on each certificate.</div> : <div className="table-wrap"><table className="m-table"><thead><tr><th>Updated</th><th>Certificate</th><th>Manufacturer</th><th>Product</th><th>Certification body</th><th>Source</th></tr></thead><tbody>{modified.map((certificate) => certificateRow(certificate, "updatedAt"))}</tbody></table></div>}
-        {updatedTruncated && <div className="section-note">Only the {IECEE_MAX_PAGE.toLocaleString()} most recently updated certificates were checked, and all of them fall inside the window — narrow the scope to see every update.</div>}
+        {updatedTruncated && <div className="section-note">Only the {IECEE_MAX_PAGE.toLocaleString()} most recently updated certificates were checked, and all of them fall inside the window. Narrow the scope to see every update.</div>}
         <div className="section-note">IECEE updates the timestamp when a certificate is edited or its status changes; the public record does not say what changed.</div>
       </section>
 
       <section className="monitor-section" aria-label="Cancelled or suspended IECEE certificates">
         <div className="section-head"><h2><TriangleAlert size={17} /> Cancelled or suspended</h2><div className="section-tools"><span className="section-count">{stopped.length} in window</span></div></div>
-        {!stopped.length ? <div className="section-empty"><b>No cancellations or suspensions recorded in the {windowLabel}.</b> Only certificates whose status is not Valid and whose last update falls inside the window appear here.</div> : <div className="table-wrap"><table className="m-table"><thead><tr><th>Updated</th><th>Certificate</th><th>Manufacturer</th><th>Status</th></tr></thead><tbody>{stopped.map((certificate) => <tr key={`${certificate.id}-stopped`}><td className="date-cell">{displayDate(certificate.updatedAt)}</td><td><a href={explorerLink(`"${certificate.refNumber}"`)} className="fcc-id">{certificate.refNumber}</a><span>{certificate.subject}</span></td><td>{certificate.manufacturer || "—"}</td><td><span className={`iecee-status ${certificate.status.toLowerCase() || "unknown"}`}>{certificate.statusLabel}</span></td></tr>)}</tbody></table></div>}
+        {!stopped.length ? <div className="section-empty"><b>No cancellations or suspensions recorded in the {windowLabel}.</b> Only certificates whose status is not Valid and whose last update falls inside the window appear here.</div> : <div className="table-wrap"><table className="m-table"><thead><tr><th>Updated</th><th>Certificate</th><th>Manufacturer</th><th>Status</th></tr></thead><tbody>{stopped.map((certificate) => <tr key={`${certificate.id}-stopped`}><td className="date-cell">{displayDate(certificate.updatedAt)}</td><td><a href={explorerLink(`"${certificate.refNumber}"`)} className="fcc-id">{certificate.refNumber}</a><span>{certificate.subject}</span></td><td>{certificate.manufacturer || "–"}</td><td><span className={`iecee-status ${certificate.status.toLowerCase() || "unknown"}`}>{certificate.statusLabel}</span></td></tr>)}</tbody></table></div>}
         <div className="section-note">Statuses come from the IECEE certificate record. The cancellation reason, when one is published, is shown in the certificate drawer of the Explorer.</div>
       </section>
     </main>

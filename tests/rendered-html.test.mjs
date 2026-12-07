@@ -161,7 +161,8 @@ test("both Canada Gazette designs render General first with Hearing Aids selecte
   for (const path of ["/hc/gazette", "/next/gazette"]) {
     const page = await (await render(path)).text();
     assert.match(page, /Canada Gazette/);
-    assert.match(page, /aria-pressed="false"[^>]*>General Medical Devices<\/button>[^]*?aria-pressed="true"[^>]*>Hearing Aids \/ Audiology<\/button>/);
-    assert.match(page, /not a legal or regulatory conclusion/i);
+    assert.match(page, /aria-pressed="false"[^>]*>General Medical Devices<\/button>[^]*?aria-pressed="true"[^>]*>Hearing Aids\/Audiology<\/button>/);
+    assert.match(page, /Open the official source to check what applies/i);
+    assert.match(page, /Critical ≥ 95/);
   }
 });

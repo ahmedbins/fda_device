@@ -243,7 +243,7 @@ export function normalizeFccRecord(raw: RawFccRecord, retrievedAt: string, optio
 }
 
 export function fccLocation(record: NormalizedFccRecord) {
-  return [record.city, record.state, record.country].map(cleanFccDisplayValue).filter(Boolean).join(", ") || "—";
+  return [record.city, record.state, record.country].map(cleanFccDisplayValue).filter(Boolean).join(", ") || "–";
 }
 
 export function formatFccRfBands(bands?: FccRfBand[]) {

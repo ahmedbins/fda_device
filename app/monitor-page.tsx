@@ -296,7 +296,7 @@ export default function MonitorPage() {
           className={`preset-toggle monitor-preset ${presetActive ? "active" : ""}`}
           onClick={togglePreset}
           aria-pressed={presetActive}
-          title={PRESET.map((p) => `${p.code} — ${p.name}`).join("\n")}
+          title={PRESET.map((p) => `${p.code} · ${p.name}`).join("\n")}
         >
           <Ear size={15} />
           <span className="preset-copy"><b>Hearing aid preset</b></span>
@@ -322,10 +322,10 @@ export default function MonitorPage() {
       </section>
 
       <section className="stat-tiles" aria-label="Summary">
-        <div className="stat-tile"><PackagePlus size={17} /><div><b>{listings.status === "done" ? `${newListings.length}${listingsPlus ? "+" : ""}` : "—"}</b><span>New listings</span></div></div>
-        <div className="stat-tile"><BadgeCheck size={17} /><div><b>{clearances.status === "done" ? `${newClearances.length}${clearancesPlus ? "+" : ""}` : "—"}</b><span>510(k) clearances</span></div></div>
-        <div className="stat-tile"><TriangleAlert size={17} /><div><b>{recalls.status === "done" ? `${newRecalls.length}${recallsPlus ? "+" : ""}` : "—"}</b><span>Recalls</span></div></div>
-        <div className="stat-tile"><Activity size={17} /><div><b>{events.status === "done" ? `${newEvents.length}${eventsPlus ? "+" : ""}` : "—"}</b><span>Adverse events</span></div></div>
+        <div className="stat-tile"><PackagePlus size={17} /><div><b>{listings.status === "done" ? `${newListings.length}${listingsPlus ? "+" : ""}` : "–"}</b><span>New listings</span></div></div>
+        <div className="stat-tile"><BadgeCheck size={17} /><div><b>{clearances.status === "done" ? `${newClearances.length}${clearancesPlus ? "+" : ""}` : "–"}</b><span>510(k) clearances</span></div></div>
+        <div className="stat-tile"><TriangleAlert size={17} /><div><b>{recalls.status === "done" ? `${newRecalls.length}${recallsPlus ? "+" : ""}` : "–"}</b><span>Recalls</span></div></div>
+        <div className="stat-tile"><Activity size={17} /><div><b>{events.status === "done" ? `${newEvents.length}${eventsPlus ? "+" : ""}` : "–"}</b><span>Adverse events</span></div></div>
       </section>
 
       <section className="monitor-section" aria-label="New device listings">
@@ -340,7 +340,7 @@ export default function MonitorPage() {
         {listings.status === "done" && !newListings.length && (
           <div className="section-empty">
             None in the last {days} days.
-            {listings.rows[0] && <> Most recent: <b>{listings.rows[0].createdDate}</b> — {listings.rows[0].company} ({listings.rows[0].code}).</>}
+            {listings.rows[0] && <> Most recent: <b>{listings.rows[0].createdDate}</b> · {listings.rows[0].company} ({listings.rows[0].code}).</>}
           </div>
         )}
         {!!newListings.length && (
@@ -362,7 +362,7 @@ export default function MonitorPage() {
             </table>
           </div>
         )}
-        {listings.capped && <div className="section-note">Based on the first 1,000 matching registrations — narrow the codes for a complete picture.</div>}
+        {listings.capped && <div className="section-note">Based on the first 1,000 matching registrations. Narrow the codes for a complete picture.</div>}
       </section>
 
       <section className="monitor-section" aria-label="510(k) clearances">
@@ -377,7 +377,7 @@ export default function MonitorPage() {
         {clearances.status === "done" && !newClearances.length && (
           <div className="section-empty">
             None in the last {days} days.
-            {clearances.rows[0] && <> Most recent: <b>{clearances.rows[0].decisionDate}</b> — {clearances.rows[0].applicant} ({clearances.rows[0].kNumber}).</>}
+            {clearances.rows[0] && <> Most recent: <b>{clearances.rows[0].decisionDate}</b> · {clearances.rows[0].applicant} ({clearances.rows[0].kNumber}).</>}
           </div>
         )}
         {!!newClearances.length && (
@@ -418,7 +418,7 @@ export default function MonitorPage() {
           <div className="section-empty">
             None in the last {days} days.
             {recalls.rows[0]
-              ? <> Most recent: <b>{recalls.rows[0].initiated}</b> — {recalls.rows[0].firm} ({recalls.rows[0].code}), {recalls.rows[0].status}.</>
+              ? <> Most recent: <b>{recalls.rows[0].initiated}</b> · {recalls.rows[0].firm} ({recalls.rows[0].code}), {recalls.rows[0].status}.</>
               : <> No recalls on record for these codes.</>}
           </div>
         )}
@@ -459,7 +459,7 @@ export default function MonitorPage() {
         {events.status === "done" && !newEvents.length && (
           <div className="section-empty">
             None in the last {days} days.
-            {events.rows[0] && <> Most recent: <b>{events.rows[0].received}</b> — {events.rows[0].brand} ({events.rows[0].code}).</>}
+            {events.rows[0] && <> Most recent: <b>{events.rows[0].received}</b> · {events.rows[0].brand} ({events.rows[0].code}).</>}
           </div>
         )}
         {!!newEvents.length && (

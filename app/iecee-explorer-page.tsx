@@ -165,14 +165,14 @@ function syncUrl(state: AppliedState, browseAll = false) {
 }
 
 function displayDate(value?: string) {
-  if (!value) return "—";
+  if (!value) return "–";
   // Full timestamps (last update) show their local day, as the drawer does; bare days stay as written.
   const date = value.length > 10 ? new Date(value) : new Date(`${value}T12:00:00`);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
 }
 
 function displayDateTime(value?: string) {
-  if (!value) return "—";
+  if (!value) return "–";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 }
@@ -563,23 +563,23 @@ export default function IeceeExplorerPage() {
 
   const renderCell = (certificate: IeceeCertificate, column: ColumnKey) => {
     if (column === "ref") return <><b className="fcc-id">{certificate.refNumber}</b><span>{certificate.typeLabel}</span></>;
-    if (column === "manufacturer") return <span className="name-cell"><b>{certificate.manufacturer || "—"}</b>{certificate.manufacturer && <button type="button" className="icon-button row-filter" onClick={(event) => { event.stopPropagation(); filterByManufacturer(certificate.manufacturer); }} aria-label={`Only show certificates naming ${certificate.manufacturer}`} title="Only this manufacturer"><Filter size={11} /></button>}</span>;
-    if (column === "trademark") return <span className="cell-list">{certificate.trademark || "—"}</span>;
-    if (column === "product") return <b className="product-cell">{certificate.subject || "—"}</b>;
-    if (column === "category") return <span className="pill-row">{certificate.categories.length ? certificate.categories.map((code) => <button key={code} type="button" className={`code-pill clickable ${filters.categories.includes(code) ? "hit" : ""}`} title={`${ieceeCategoryName(code) || "Category"} — click to filter`} onClick={(event) => { event.stopPropagation(); toggleValue("categories", code); }}>{code}</button>) : <span className="code-pill neutral">—</span>}</span>;
+    if (column === "manufacturer") return <span className="name-cell"><b>{certificate.manufacturer || "–"}</b>{certificate.manufacturer && <button type="button" className="icon-button row-filter" onClick={(event) => { event.stopPropagation(); filterByManufacturer(certificate.manufacturer); }} aria-label={`Only show certificates naming ${certificate.manufacturer}`} title="Only this manufacturer"><Filter size={11} /></button>}</span>;
+    if (column === "trademark") return <span className="cell-list">{certificate.trademark || "–"}</span>;
+    if (column === "product") return <b className="product-cell">{certificate.subject || "–"}</b>;
+    if (column === "category") return <span className="pill-row">{certificate.categories.length ? certificate.categories.map((code) => <button key={code} type="button" className={`code-pill clickable ${filters.categories.includes(code) ? "hit" : ""}`} title={`${ieceeCategoryName(code) || "Category"}. Click to filter`} onClick={(event) => { event.stopPropagation(); toggleValue("categories", code); }}>{code}</button>) : <span className="code-pill neutral">–</span>}</span>;
     if (column === "standards") {
       const shown = certificate.standards.slice(0, 4);
-      return <span className="pill-row" title={certificate.scopesJoined}>{shown.map((standard) => <button key={standard} type="button" className={`code-pill std clickable ${filters.standards.includes(standard) ? "hit" : ""}`} onClick={(event) => { event.stopPropagation(); toggleValue("standards", standard); }} title={`Click to filter by ${standard}`}>{standard}</button>)}{certificate.standards.length > shown.length && <span className="pill-more">+{certificate.standards.length - shown.length}</span>}{!certificate.standards.length && <span className="code-pill neutral">—</span>}</span>;
+      return <span className="pill-row" title={certificate.scopesJoined}>{shown.map((standard) => <button key={standard} type="button" className={`code-pill std clickable ${filters.standards.includes(standard) ? "hit" : ""}`} onClick={(event) => { event.stopPropagation(); toggleValue("standards", standard); }} title={`Click to filter by ${standard}`}>{standard}</button>)}{certificate.standards.length > shown.length && <span className="pill-more">+{certificate.standards.length - shown.length}</span>}{!certificate.standards.length && <span className="code-pill neutral">–</span>}</span>;
     }
     if (column === "nd") {
       const codes = nationalDiffs.get(certificate.id);
       if (codes === undefined) return <span className="nd-loading" aria-label="Loading national differences"><LoaderCircle className="spin" size={12} /></span>;
-      if (codes === "error") return <span title="The certificate record could not be loaded. Open the row to retry.">—</span>;
+      if (codes === "error") return <span title="The certificate record could not be loaded. Open the row to retry.">–</span>;
       if (!codes.length) return <span className="code-pill neutral" title="No national differences recorded on this certificate">None</span>;
       const shown = codes.slice(0, ND_PREVIEW);
       return <span className="pill-row nd-row" title={codes.map(nationalDifferenceLabel).join(", ")}>{shown.map((code) => <span key={code} className="code-pill nd-pill">{code}</span>)}{codes.length > shown.length && <span className="pill-more">+{codes.length - shown.length}</span>}</span>;
     }
-    if (column === "ncb") return <span className="name-cell"><span><b>{certificate.ncb || "—"}</b><span>{certificate.ncbCountry || ""}</span></span>{certificate.ncb && <button type="button" className="icon-button row-filter" onClick={(event) => { event.stopPropagation(); toggleValue("ncbs", certificate.ncb); }} aria-label={`Only show certificates issued by ${certificate.ncb}`} title="Only this certification body"><Filter size={11} /></button>}</span>;
+    if (column === "ncb") return <span className="name-cell"><span><b>{certificate.ncb || "–"}</b><span>{certificate.ncbCountry || ""}</span></span>{certificate.ncb && <button type="button" className="icon-button row-filter" onClick={(event) => { event.stopPropagation(); toggleValue("ncbs", certificate.ncb); }} aria-label={`Only show certificates issued by ${certificate.ncb}`} title="Only this certification body"><Filter size={11} /></button>}</span>;
     if (column === "issued") return <span className="date-cell">{displayDate(certificate.issuedAt)}</span>;
     if (column === "status") return statusBadge(certificate, true);
     if (column === "type") return <span className="cell-list">{certificate.typeLabel}</span>;
@@ -693,7 +693,7 @@ export default function IeceeExplorerPage() {
             <button className={`primary ${pendingChanges.length ? "attention" : ""}`} onClick={() => runSearch()} disabled={loading}><Search size={15} /> Search certificates</button>
             <button className="text-button" onClick={reset}>Reset</button>
           </div>
-          {pendingChanges.length > 0 && <small className="pending-note" role="status">{pendingChanges.length} unapplied change{pendingChanges.length === 1 ? "" : "s"} ({pendingChanges.join(", ")}) — press Search to update the results.</small>}
+          {pendingChanges.length > 0 && <small className="pending-note" role="status">{pendingChanges.length} unapplied change{pendingChanges.length === 1 ? "" : "s"} ({pendingChanges.join(", ")}). Select Search to update the results.</small>}
           <RecentSearches compact entries={recents.recent} onApply={(entry) => window.location.assign(`${window.location.pathname}?${entry.params}`)} onForget={recents.forget} onClear={recents.clear} />
           </div>
         </aside>
@@ -736,15 +736,15 @@ export default function IeceeExplorerPage() {
           <div className="drawer-hero">
             <span className="record-id">{selected.typeLabel.toUpperCase()}</span>
             <h2 className="fcc-drawer-id">{selected.refNumber}</h2>
-            <p><PackageSearch size={15} /> {detailRecord?.product || selected.subject || "—"}{detailRecord?.model ? ` · ${detailRecord.model}` : ""}</p>
-            <p><Building2 size={15} /> {selected.manufacturer || "—"}{selected.trademark ? ` · ${selected.trademark}` : ""}</p>
+            <p><PackageSearch size={15} /> {detailRecord?.product || selected.subject || "–"}{detailRecord?.model ? ` · ${detailRecord.model}` : ""}</p>
+            <p><Building2 size={15} /> {selected.manufacturer || "–"}{selected.trademark ? ` · ${selected.trademark}` : ""}</p>
             <p><MapPin size={15} /> {selected.ncb}{selected.ncbCountry ? `, ${selected.ncbCountry}` : ""} {statusBadge(selected)}</p>
             <div className="drawer-actions">
               <a className="secondary" href={selected.url} target="_blank" rel="noreferrer">Open on certificates.iecee.org <ExternalLink size={14} /></a>
               <button className="secondary" type="button" onClick={async () => { await navigator.clipboard.writeText(selected.refNumber); setIdCopied(true); setTimeout(() => setIdCopied(false), 1500); }}>{idCopied ? <Check size={14} /> : <Clipboard size={14} />} {idCopied ? "Copied" : "Copy certificate number"}</button>
             </div>
           </div>
-          <div className="detail-stats"><div><span>Issued</span><b>{displayDate(selected.issuedAt)}</b></div><div><span>Status</span><b>{detailRecord?.status.label || selected.statusLabel}</b></div><div><span>Category</span><b>{selected.categories.join(", ") || "—"}</b></div><div><span>Standards</span><b>{(detailRecord?.standards.length ?? selected.scopes.length) || 0}</b></div></div>
+          <div className="detail-stats"><div><span>Issued</span><b>{displayDate(selected.issuedAt)}</b></div><div><span>Status</span><b>{detailRecord?.status.label || selected.statusLabel}</b></div><div><span>Category</span><b>{selected.categories.join(", ") || "–"}</b></div><div><span>Standards</span><b>{(detailRecord?.standards.length ?? selected.scopes.length) || 0}</b></div></div>
 
           {detail?.status === "error" && <div className="error-banner"><CircleAlert size={18} /><div><b>Full record not loaded</b><span>{detail.error} The fields below come from the search index.</span></div></div>}
           {!detail && <div className="udi-panel-loading"><LoaderCircle className="spin" size={14} /> Loading the full certificate record…</div>}
@@ -752,7 +752,7 @@ export default function IeceeExplorerPage() {
           <section className="detail-section"><h3><Award size={16} /> Certificate</h3><dl className="fcc-detail-list">
             <div><dt>Certificate number <small>IECEE source</small></dt><dd>{selected.refNumber}</dd></div>
             <div><dt>Type</dt><dd>{detailRecord?.type.label || selected.typeLabel}</dd></div>
-            <div><dt>Status</dt><dd>{detailRecord?.status.label || selected.statusLabel}{detailRecord?.status.message ? ` — ${detailRecord.status.message}` : ""}</dd></div>
+            <div><dt>Status</dt><dd>{detailRecord?.status.label || selected.statusLabel}{detailRecord?.status.message ? ` · ${detailRecord.status.message}` : ""}</dd></div>
             {detailRecord?.cancellation && <div><dt>Cancellation</dt><dd>{[detailRecord.cancellation.date ? displayDate(detailRecord.cancellation.date) : "", detailRecord.cancellation.by ? `by ${detailRecord.cancellation.by}` : ""].filter(Boolean).join(" ") || "Recorded"}</dd></div>}
             <div><dt>Issue date</dt><dd>{displayDate(selected.issuedAt)}</dd></div>
             {detailRecord?.originIssuedAt && <div><dt>Original issue date</dt><dd>{displayDate(detailRecord.originIssuedAt)}</dd></div>}
@@ -764,11 +764,11 @@ export default function IeceeExplorerPage() {
           </dl></section>
 
           <section className="detail-section"><h3><Tag size={16} /> Product</h3><dl className="fcc-detail-list">
-            <div><dt>Product</dt><dd>{detailRecord?.product || selected.subject || "—"}</dd></div>
-            <div><dt>Model(s)</dt><dd className="prewrap">{detailRecord?.model || (detail?.status === "done" ? "—" : "Loading…")}</dd></div>
-            <div><dt>Ratings</dt><dd className="prewrap">{detailRecord?.rating || (detail?.status === "done" ? "—" : "Loading…")}</dd></div>
-            <div><dt>Trademark</dt><dd>{detailRecord?.trademark || selected.trademark || "—"}</dd></div>
-            <div><dt>Product categories</dt><dd>{(detailRecord?.categories || selected.categories).map(ieceeCategoryLabel).join("; ") || "—"}</dd></div>
+            <div><dt>Product</dt><dd>{detailRecord?.product || selected.subject || "–"}</dd></div>
+            <div><dt>Model(s)</dt><dd className="prewrap">{detailRecord?.model || (detail?.status === "done" ? "–" : "Loading…")}</dd></div>
+            <div><dt>Ratings</dt><dd className="prewrap">{detailRecord?.rating || (detail?.status === "done" ? "–" : "Loading…")}</dd></div>
+            <div><dt>Trademark</dt><dd>{detailRecord?.trademark || selected.trademark || "–"}</dd></div>
+            <div><dt>Product categories</dt><dd>{(detailRecord?.categories || selected.categories).map(ieceeCategoryLabel).join("; ") || "–"}</dd></div>
             {detailRecord?.additionalInfo && <div><dt>Additional information</dt><dd className="prewrap">{detailRecord.additionalInfo}</dd></div>}
           </dl></section>
 
@@ -784,15 +784,15 @@ export default function IeceeExplorerPage() {
           </section>
 
           <section className="detail-section"><h3><Factory size={16} /> Parties</h3><dl className="fcc-detail-list">
-            <div><dt>Manufacturer</dt><dd>{detailRecord?.manufacturers.length ? detailRecord.manufacturers.map((party) => party.address ? `${party.name} — ${party.address}` : party.name).join("; ") : selected.manufacturer || "—"}</dd></div>
-            <div><dt>Factory</dt><dd>{detailRecord ? detailRecord.factories.length ? detailRecord.factories.map((party) => party.address ? `${party.name} — ${party.address}` : party.name).join("; ") : "Not published in the public record" : "Loading…"}</dd></div>
-            <div><dt>Applicant</dt><dd>{detailRecord ? detailRecord.applicants.length ? detailRecord.applicants.map((party) => party.address ? `${party.name} — ${party.address}` : party.name).join("; ") : "Not published in the public record" : "Loading…"}</dd></div>
+            <div><dt>Manufacturer</dt><dd>{detailRecord?.manufacturers.length ? detailRecord.manufacturers.map((party) => party.address ? `${party.name} · ${party.address}` : party.name).join("; ") : selected.manufacturer || "–"}</dd></div>
+            <div><dt>Factory</dt><dd>{detailRecord ? detailRecord.factories.length ? detailRecord.factories.map((party) => party.address ? `${party.name} · ${party.address}` : party.name).join("; ") : "Not published in the public record" : "Loading…"}</dd></div>
+            <div><dt>Applicant</dt><dd>{detailRecord ? detailRecord.applicants.length ? detailRecord.applicants.map((party) => party.address ? `${party.name} · ${party.address}` : party.name).join("; ") : "Not published in the public record" : "Loading…"}</dd></div>
           </dl>{selected.manufacturer && <button className="secondary official-record-link" type="button" onClick={() => { setSelected(null); filterByManufacturer(selected.manufacturer); }}><Building2 size={14} /> All certificates naming this manufacturer</button>}</section>
 
           <section className="detail-section"><h3><ShieldCheck size={16} /> Certification body</h3><dl className="fcc-detail-list">
-            <div><dt>NCB</dt><dd>{detailRecord?.ncb.name || selected.ncb || "—"}</dd></div>
+            <div><dt>NCB</dt><dd>{detailRecord?.ncb.name || selected.ncb || "–"}</dd></div>
             {detailRecord?.ncb.code && <div><dt>NCB code</dt><dd>{detailRecord.ncb.code}</dd></div>}
-            <div><dt>Address</dt><dd>{detailRecord?.ncb.address || selected.ncbCountry || "—"}</dd></div>
+            <div><dt>Address</dt><dd>{detailRecord?.ncb.address || selected.ncbCountry || "–"}</dd></div>
           </dl><button className="secondary official-record-link" type="button" onClick={() => { setSelected(null); if (!filters.ncbs.includes(selected.ncb)) applyFilters({ ncbs: [...filters.ncbs, selected.ncb] }); }}><ShieldCheck size={14} /> Certificates from this body in the current search</button></section>
 
           <section className="detail-section"><h3><Globe size={16} /> Certificate family</h3>
@@ -800,7 +800,7 @@ export default function IeceeExplorerPage() {
             <div className="section-note">Family members are found by searching the base certificate number and keeping references that extend it (for example -A1, /M1). This is a text match on certificate numbers, not an IECEE relationship field.</div>
           </section>
 
-          <section className="detail-section"><h3><CalendarDays size={16} /> Evidence / source</h3><dl className="fcc-detail-list"><div><dt>Regulatory source</dt><dd>{IECEE_SOURCE_LABEL}</dd></div><div><dt>Certificate PDF</dt><dd>{detailRecord?.hasPdf ? "A PDF exists on the IECEE system; download requires the official site and is not exposed to the public API." : "Not exposed through the public API."}</dd></div><div><dt>Loaded in app</dt><dd>{retrievedAt ? retrievedAt.toLocaleString([], dateTimeFormat) : "—"}</dd></div></dl><a className="primary official-record-link" href={selected.url} target="_blank" rel="noreferrer">Open official certificate page <ExternalLink size={14} /></a></section>
+          <section className="detail-section"><h3><CalendarDays size={16} /> Evidence/source</h3><dl className="fcc-detail-list"><div><dt>Regulatory source</dt><dd>{IECEE_SOURCE_LABEL}</dd></div><div><dt>Certificate PDF</dt><dd>{detailRecord?.hasPdf ? "A PDF exists on the IECEE system; download requires the official site and is not exposed to the public API." : "Not exposed through the public API."}</dd></div><div><dt>Loaded in app</dt><dd>{retrievedAt ? retrievedAt.toLocaleString([], dateTimeFormat) : "–"}</dd></div></dl><a className="primary official-record-link" href={selected.url} target="_blank" rel="noreferrer">Open official certificate page <ExternalLink size={14} /></a></section>
           <section className="detail-section raw-section"><details><summary>View raw IECEE record <ChevronDown size={15} /></summary><pre>{JSON.stringify(detailRecord?.raw || selected.raw, null, 2)}</pre></details></section>
         </aside>
       </div>}

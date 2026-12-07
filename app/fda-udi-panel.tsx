@@ -83,7 +83,7 @@ export function UdiDeviceRow({ device, highlight = [], onSelect }: { device: Udi
           : <span className="pm-none" title="The labeler declared no 510(k), PMA or De Novo number on this record">No premarket submission</span>}
         {device.pmExempt && <span className="pm-exempt" title="Labeler marked the device premarket-exempt">PM exempt</span>}
         {(device.rx || device.otc) && <span className="udi-flag">{device.rx ? "Rx" : "OTC"}</span>}
-        <span>Published {device.publishDate || "—"}</span>
+        <span>Published {device.publishDate || "–"}</span>
       </div>
     </button>
   );
@@ -284,7 +284,7 @@ export function UdiCompanyPanel({
         <div className="panel-note">
           <p>
             No GUDID device records are published under {labelers.length > 1 ? "these labeler names" : <>the labeler name <b>{company}</b></>}
-            {selected.length ? <> for {selected.join(" + ")}</> : null}. Labelers file UDI under their own legal or brand entity, which can differ from the FDA registration owner/operator — add the labeler name below if you know it.
+            {selected.length ? <> for {selected.join(" + ")}</> : null}. Labelers file UDI under their own legal or brand entity, which can differ from the FDA registration owner/operator. Add the labeler name below if you know it.
           </p>
           {onOpenDevicesView && <button type="button" className="secondary" onClick={() => onOpenDevicesView(company)}><Barcode size={14} /> Search Devices (UDI)</button>}
         </div>
@@ -308,9 +308,9 @@ export function UdiCompanyPanel({
   return (
     <div className="udi-panel">
       {labelerChips}
-      {group && <p className="panel-note">Group aliases are maintained in this app from public ownership information, not from FDA data: <b>{group.group}</b> — {group.note}</p>}
+      {group && <p className="panel-note">Group aliases are maintained in this app from public ownership information, not from FDA data: <b>{group.group}</b> · {group.note}</p>}
       <div className="udi-summary">
-        <div className="udi-tile"><b>{summary.any.toLocaleString()}</b><span>{multi ? `devices with any of ${selected.join(" / ")}` : `devices under ${codesJoined || "any code"}`}</span></div>
+        <div className="udi-tile"><b>{summary.any.toLocaleString()}</b><span>{multi ? `devices with any of ${selected.join("/")}` : `devices under ${codesJoined || "any code"}`}</span></div>
         {multi && <div className="udi-tile"><b>{(summary.all ?? 0).toLocaleString()}</b><span>carry all of {codesJoined}</span></div>}
         <div className={`udi-tile${focusCount && !focusPremarket ? " warn" : ""}`}><b>{focusPremarket.toLocaleString()}</b><span>{multi ? "of those list a premarket submission" : "list a premarket submission"}</span></div>
         <div className="udi-tile"><b>{focusExempt.toLocaleString()}</b><span>{multi ? "of those marked premarket-exempt" : "marked premarket-exempt"}</span></div>
@@ -328,7 +328,7 @@ export function UdiCompanyPanel({
         <button type="button" className="secondary" onClick={() => void exportGapReport()} disabled={report.busy}>
           {report.busy ? <LoaderCircle className="spin" size={14} /> : <FileSpreadsheet size={14} />} Premarket gap report (Excel)
         </button>
-        <span>{report.note || `Every device record under ${selected.join(" / ") || "these codes"} with its submission number or “None listed”, devices carrying every selected code first.`}</span>
+        <span>{report.note || `Every device record under ${selected.join("/") || "these codes"} with its submission number or “None listed”, devices carrying every selected code first.`}</span>
       </div>
       {devices.length > 0 && (
         <>
@@ -337,7 +337,7 @@ export function UdiCompanyPanel({
           </div>
           <div className="udi-list-foot">
             <span>Showing {devices.length.toLocaleString()} of {(listedAll ? summary.all ?? 0 : summary.any).toLocaleString()} {listedAll ? `devices carrying all of ${codesJoined}` : "devices"} · newest published first</span>
-            {onOpenDevicesView && <button type="button" className="secondary" onClick={() => onOpenDevicesView(summary.breakdown[0]?.name || company)} title={summary.breakdown.length > 1 ? "Opens the largest labeler — pick another labeler above" : undefined}>{summary.breakdown.length > 1 ? `Open ${summary.breakdown[0].name} in Devices (UDI)` : "Open in Devices (UDI)"} <ArrowUpRight size={13} /></button>}
+            {onOpenDevicesView && <button type="button" className="secondary" onClick={() => onOpenDevicesView(summary.breakdown[0]?.name || company)} title={summary.breakdown.length > 1 ? "Opens the largest labeler. Pick another labeler above" : undefined}>{summary.breakdown.length > 1 ? `Open ${summary.breakdown[0].name} in Devices (UDI)` : "Open in Devices (UDI)"} <ArrowUpRight size={13} /></button>}
           </div>
         </>
       )}
@@ -378,30 +378,30 @@ export function UdiDeviceDetail({
   }, [device]);
 
   const facts: [string, string][] = [
-    ["Prescription / OTC", device.rx ? "Prescription (Rx)" : device.otc ? "Over the counter" : "Not stated"],
+    ["Prescription/OTC", device.rx ? "Prescription (Rx)" : device.otc ? "Over the counter" : "Not stated"],
     ["Premarket exempt", yesNo(device.pmExempt)],
     ["Single use", yesNo(device.singleUse)],
     ["Kit", yesNo(device.kit)],
     ["Combination product", yesNo(device.combination)],
     ["Sterile", `${yesNo(device.sterile)}${device.sterilizePriorUse ? " · sterilize before use" : ""}`],
-    ["Lot / batch number", yesNo(device.lot)],
+    ["Lot/batch number", yesNo(device.lot)],
     ["Serial number", yesNo(device.serial)],
     ["Expiration date", yesNo(device.expiration)],
     ["Manufacturing date", yesNo(device.manufacturingDate)],
     ["Direct marking exempt", yesNo(device.directMarkingExempt)],
-    ["Devices in base package", device.baseCount || "—"],
+    ["Devices in base package", device.baseCount || "–"],
     ["MRI safety", device.mri || "Not stated"],
-    ["Record status", `${device.recordStatus || "—"}${device.versionNumber ? ` · version ${device.versionNumber}` : ""}${device.versionDate ? ` (${device.versionDate})` : ""}`],
-    ["Commercial distribution", `${device.distributionStatus || "—"}${device.distributionEnd ? ` · ended ${device.distributionEnd}` : ""}`],
-    ["Labeler DUNS", device.duns || "—"],
+    ["Record status", `${device.recordStatus || "–"}${device.versionNumber ? ` · version ${device.versionNumber}` : ""}${device.versionDate ? ` (${device.versionDate})` : ""}`],
+    ["Commercial distribution", `${device.distributionStatus || "–"}${device.distributionEnd ? ` · ended ${device.distributionEnd}` : ""}`],
+    ["Labeler DUNS", device.duns || "–"],
   ];
 
   return (
     <>
       <div className="detail-stats">
-        <div><span>Primary DI</span><b className="mono-value">{device.primaryDi || "—"}</b></div>
-        <div><span>Issuing agency</span><b>{device.primaryAgency || "—"}</b></div>
-        <div><span>Published</span><b>{device.publishDate || "—"}</b></div>
+        <div><span>Primary DI</span><b className="mono-value">{device.primaryDi || "–"}</b></div>
+        <div><span>Issuing agency</span><b>{device.primaryAgency || "–"}</b></div>
+        <div><span>Published</span><b>{device.publishDate || "–"}</b></div>
         <div><span>Premarket</span><b>{device.premarket.length ? udiPremarketLabel(device) : (device.pmExempt ? "Exempt" : "None listed")}</b></div>
       </div>
 
@@ -413,9 +413,9 @@ export function UdiDeviceDetail({
             {device.identifiers.map((entry) => (
               <tr key={`${entry.id}-${entry.type}`}>
                 <td><b className="mono-value">{entry.id}</b></td>
-                <td>{entry.type || "—"}</td>
-                <td>{entry.agency || "—"}</td>
-                <td>{entry.quantityPerPackage ? `${entry.quantityPerPackage} × ${entry.unitOfUseId || "unit"}${entry.packageType ? ` · ${entry.packageType}` : ""}${entry.packageStatus ? ` · ${entry.packageStatus}` : ""}` : "—"}</td>
+                <td>{entry.type || "–"}</td>
+                <td>{entry.agency || "–"}</td>
+                <td>{entry.quantityPerPackage ? `${entry.quantityPerPackage} × ${entry.unitOfUseId || "unit"}${entry.packageType ? ` · ${entry.packageType}` : ""}${entry.packageStatus ? ` · ${entry.packageStatus}` : ""}` : "–"}</td>
               </tr>
             ))}
             {!device.identifiers.length && <tr><td colSpan={4}>No identifiers on record.</td></tr>}
@@ -434,7 +434,7 @@ export function UdiDeviceDetail({
                 <span>{entry.deviceClass && <span className={`class-badge class-${entry.deviceClass.toLowerCase()}`}>Class {entry.deviceClass}</span>}</span>
               </div>
               <h4>{entry.name || codeLabel(entry.code)}</h4>
-              <p>{entry.specialty || "Specialty unavailable"} · Regulation {entry.regulation || "—"}</p>
+              <p>{entry.specialty || "Specialty unavailable"} · Regulation {entry.regulation || "–"}</p>
             </article>
           ))}
         </div>
@@ -487,11 +487,11 @@ export function UdiDeviceDetail({
         {listings.status === "done" && (
           listings.total ? (
             <>
-              <p className="panel-note"><b>{listings.total.toLocaleString()}</b> listing{listings.total === 1 ? "" : "s"} registered by <b>{device.company}</b> under {device.codeList.join(" / ")}.</p>
+              <p className="panel-note"><b>{listings.total.toLocaleString()}</b> listing{listings.total === 1 ? "" : "s"} registered by <b>{device.company}</b> under {device.codeList.join("/")}.</p>
               <div className="udi-list">
                 {listings.rows.map((item, index) => (
                   <div key={`${item.registration?.registration_number || "rec"}-${index}`} className="udi-device static">
-                    <div className="udi-device-head"><b>{firmName(item)}</b><span className="di-pill">REG {item.registration?.registration_number || "—"}</span></div>
+                    <div className="udi-device-head"><b>{firmName(item)}</b><span className="di-pill">REG {item.registration?.registration_number || "–"}</span></div>
                     <div className="udi-meta">
                       {[...recordProductCodes(item)].map((code) => <span key={code} className={`code-pill${hits.has(code) ? " hit" : " neutral"}`}>{code}</span>)}
                       <span>{locationSummary(item)}</span>
@@ -503,7 +503,7 @@ export function UdiDeviceDetail({
               {onShowListings && <button type="button" className="secondary" onClick={() => onShowListings(device.company, device.codeList)}>Show all listings in Records <ArrowUpRight size={13} /></button>}
             </>
           ) : (
-            <p className="panel-note">No registration listing names <b>{device.company}</b> as owner/operator under {device.codeList.join(" / ")}. The registered owner/operator can be a parent or a different legal entity than the GUDID labeler.</p>
+            <p className="panel-note">No registration listing names <b>{device.company}</b> as owner/operator under {device.codeList.join("/")}. The registered owner/operator can be a parent or a different legal entity than the GUDID labeler.</p>
           )
         )}
       </section>

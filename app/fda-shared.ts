@@ -402,7 +402,7 @@ export function buildMatrix(items: readonly RecordItem[], filters: ExplorerFilte
     if (keep && !keep.has(cKey)) return;
     const tradeNames = listedDeviceNames(item);
     matchingProducts(item, filters).forEach((product) => {
-      const productCode = product.product_code || "—";
+      const productCode = product.product_code || "–";
       const deviceType = product.openfda?.device_name || "Unspecified device type";
       const key = `${productCode.toLowerCase()}|${deviceType.toLowerCase()}|${cKey}`;
       const existing = groups.get(key) || {

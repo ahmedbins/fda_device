@@ -112,7 +112,7 @@ export default function SourceNav(props: SourceNavProps) {
     <header className={`topbar regulatory-topbar tool-regulatory-nav${welcoming ? " welcoming" : ""}`}>
       <button className="brand brand-button" type="button" onClick={() => navTo(source ?? "fda", "explorer")} aria-label={source ? `${source.toUpperCase()} Explorer home` : "Regulatory Data Hub home"}>
         <span className="brand-mark"><PackageSearch size={19} /></span>
-        <span className="brand-name"><b>SONOVA</b> / REGULATORY DATA HUB</span>
+        <span className="brand-name"><b>SONOVA</b> · REGULATORY DATA HUB</span>
         {devHost && <span className="dev-badge">DEV</span>}
       </button>
 

@@ -52,7 +52,7 @@ function initialMonitorState() {
 function cutoffIso(days: number) { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)).toLocaleDateString("en-CA"); }
 
 function displayDate(value?: string) {
-  if (!value) return "—";
+  if (!value) return "–";
   return new Date(`${value}T12:00:00`).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
 }
 
@@ -196,7 +196,7 @@ export default function MdallMonitorPage() {
       <section className="stat-tiles" aria-label="MDALL monitoring summary">
         <article className="stat-tile"><CalendarClock size={21} /><div><b>{status === "loading" ? "…" : recentIssued.length.toLocaleString()}</b><span>Licences first issued</span></div></article>
         <article className="stat-tile"><TriangleAlert size={21} /><div><b>{status === "loading" ? "…" : recentEnded.length.toLocaleString()}</b><span>Licences ended</span></div></article>
-        <article className="stat-tile"><Landmark size={21} /><div><b>{status === "loading" ? "…" : higherClass.length.toLocaleString()}</b><span>Class III / IV issued</span></div></article>
+        <article className="stat-tile"><Landmark size={21} /><div><b>{status === "loading" ? "…" : higherClass.length.toLocaleString()}</b><span>Class III/IV issued</span></div></article>
       </section>
 
       <section className="monitor-section" aria-label="Recent MDALL licences">
@@ -205,13 +205,13 @@ export default function MdallMonitorPage() {
         {status === "loading" && <div className="section-empty"><LoaderCircle className="spin" size={14} /> Checking Health Canada MDALL licences…</div>}
         {status === "error" && <div className="section-error"><CircleAlert size={15} /> {error}</div>}
         {status === "done" && !recentIssued.length && <div className="section-empty"><b>None first issued in the last {days} days.</b> {licences.length ? ` ${licences.length} licence${licences.length === 1 ? "" : "s"} were returned outside this window.` : " No MDALL licences were returned for this scope."}</div>}
-        {recentIssued.length > 0 && <div className="table-wrap"><table className="m-table"><thead><tr><th>Issued</th><th>Licence</th><th>Company</th><th>Class / status</th><th>Source</th></tr></thead><tbody>{recentIssued.map((licence) => <tr key={`${licence.licenceNumber}-${licence.issuedAt}`}><td className="date-cell">{displayDate(licence.issuedAt)}</td><td><a href={`/hc/explorer?q=${encodeURIComponent(String(licence.licenceNumber))}&mode=licenceNumber&state=${licence.endDate ? "archived" : "both"}`} className="fcc-id">{licence.licenceNumber}</a><span>{licence.licenceName}</span></td><td><a href={`/hc/explorer?q=${encodeURIComponent(licence.companyName || String(licence.companyId || ""))}&mode=company`}>{licence.companyName || "—"}</a><span>{licence.companyId ? `ID ${licence.companyId}` : mdallLocation(licence.company)}</span></td><td className="wrap-cell"><b>{licence.riskClassLabel}</b><span>{licence.licenceStatusLabel}</span></td><td><a className="ext-link" href={officialSearch} target="_blank" rel="noreferrer">MDALL search <ExternalLink size={11} /></a></td></tr>)}</tbody></table></div>}
+        {recentIssued.length > 0 && <div className="table-wrap"><table className="m-table"><thead><tr><th>Issued</th><th>Licence</th><th>Company</th><th>Class/status</th><th>Source</th></tr></thead><tbody>{recentIssued.map((licence) => <tr key={`${licence.licenceNumber}-${licence.issuedAt}`}><td className="date-cell">{displayDate(licence.issuedAt)}</td><td><a href={`/hc/explorer?q=${encodeURIComponent(String(licence.licenceNumber))}&mode=licenceNumber&state=${licence.endDate ? "archived" : "both"}`} className="fcc-id">{licence.licenceNumber}</a><span>{licence.licenceName}</span></td><td><a href={`/hc/explorer?q=${encodeURIComponent(licence.companyName || String(licence.companyId || ""))}&mode=company`}>{licence.companyName || "–"}</a><span>{licence.companyId ? `ID ${licence.companyId}` : mdallLocation(licence.company)}</span></td><td className="wrap-cell"><b>{licence.riskClassLabel}</b><span>{licence.licenceStatusLabel}</span></td><td><a className="ext-link" href={officialSearch} target="_blank" rel="noreferrer">MDALL search <ExternalLink size={11} /></a></td></tr>)}</tbody></table></div>}
         <div className="section-note">Recent activity means licences whose first-issued date falls inside the selected window. This is not a claim that MDALL published a change-log or that older licences were modified.</div>
       </section>
 
       <section className="monitor-section" aria-label="Ended MDALL licences">
         <div className="section-head"><h2><RefreshCw size={17} /> Ended or archived licences</h2><div className="section-tools"><span className="section-count">{recentEnded.length} in window</span></div></div>
-        {!recentEnded.length ? <div className="section-empty"><b>No MDALL end dates in this window.</b> This section only includes licences that carry an MDALL end or cancellation date.</div> : <div className="table-wrap"><table className="m-table"><thead><tr><th>End date</th><th>Licence</th><th>Company</th><th>Status</th></tr></thead><tbody>{recentEnded.map((licence) => <tr key={`${licence.licenceNumber}-end`}><td>{displayDate(licence.endDate)}</td><td><a href={`/hc/explorer?q=${encodeURIComponent(String(licence.licenceNumber))}&mode=licenceNumber&state=${licence.endDate ? "archived" : "both"}`} className="fcc-id">{licence.licenceNumber}</a></td><td>{licence.companyName || "—"}</td><td>{licence.licenceStatusLabel}</td></tr>)}</tbody></table></div>}
+        {!recentEnded.length ? <div className="section-empty"><b>No MDALL end dates in this window.</b> This section only includes licences that carry an MDALL end or cancellation date.</div> : <div className="table-wrap"><table className="m-table"><thead><tr><th>End date</th><th>Licence</th><th>Company</th><th>Status</th></tr></thead><tbody>{recentEnded.map((licence) => <tr key={`${licence.licenceNumber}-end`}><td>{displayDate(licence.endDate)}</td><td><a href={`/hc/explorer?q=${encodeURIComponent(String(licence.licenceNumber))}&mode=licenceNumber&state=${licence.endDate ? "archived" : "both"}`} className="fcc-id">{licence.licenceNumber}</a></td><td>{licence.companyName || "–"}</td><td>{licence.licenceStatusLabel}</td></tr>)}</tbody></table></div>}
         <div className="section-note">Cancelled, discontinued and other archived statuses come from the official MDALL licence-status codes.</div>
       </section>
     </main>

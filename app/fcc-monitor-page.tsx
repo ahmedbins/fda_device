@@ -54,7 +54,7 @@ function inScopes(record: NormalizedFccRecord, scopes: string[]) {
 }
 
 function displayDate(value?: string) {
-  if (!value) return "—";
+  if (!value) return "–";
   return new Date(`${value}T12:00:00`).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
 }
 
@@ -164,7 +164,7 @@ export default function FccMonitorPage() {
       record.granteeCode || "",
       record.purposeCategory || "",
       record.applicationPurpose || "",
-      fccLocation(record) === "—" ? "" : fccLocation(record),
+      fccLocation(record) === "–" ? "" : fccLocation(record),
       { text: record.fccId, url: fccPublicRecordUrl(record.fccId) },
       "FCC",
       record.sourceMode || "",
@@ -218,14 +218,14 @@ export default function FccMonitorPage() {
         {status === "idle" && !scopes.length && <div className="section-empty"><b>Add an FCC monitoring scope.</b> Use a complete FCC ID, an FCC-ID prefix, or a complete grantee code, then select Update.</div>}
         {status === "loading" && <div className="section-empty"><LoaderCircle className="spin" size={14} /> Checking approved FCC authorization records…</div>}
         {status === "error" && <div className="section-error"><CircleAlert size={15} /> {error}</div>}
-        {status === "done" && !recent.length && <div className="section-empty"><b>{searchMeta?.unresolvedScopes.length && !scopedRecords.length ? "This scope is not kept current by this site." : `None in the last ${days} days.`}</b>{searchMeta?.unresolvedScopes.length && !scopedRecords.length ? " An empty window here does not mean the FCC has no activity — import the official response in Explorer to analyze that scope." : mostRecentOutside ? ` Most recent: ${displayDate(mostRecentOutside.authorizationDate)} — ${mostRecentOutside.fccId} — ${mostRecentOutside.granteeName || "grantee unavailable"}.` : " No dated authorization activity was returned for this scope."}</div>}
-        {recent.length > 0 && <div className="table-wrap"><table className="m-table"><thead><tr><th>Date</th><th>FCC ID</th><th>Grantee</th><th>Activity</th><th>Source</th></tr></thead><tbody>{recent.map((record, index) => <tr key={`${record.fccId}-${record.authorizationDate}-${index}`}><td className="date-cell">{displayDate(record.authorizationDate)}</td><td><a href={`/fcc/explorer?q=${encodeURIComponent(record.fccId)}`} className="fcc-id">{record.fccId}</a></td><td><a href={`/fcc/explorer?ids=${encodeURIComponent(record.granteeCode || record.fccId)}`}>{record.granteeName || "—"}</a><span>{record.granteeCode || fccLocation(record)}</span></td><td className="wrap-cell"><b>{record.purposeCategory || "Authorization activity"}</b><span>FCC: {record.applicationPurpose || "—"}</span></td><td><a className="open-record-button" href={fccPublicRecordUrl(record.fccId)} target="_blank" rel="noreferrer">Open FCC ID <ExternalLink size={11} /></a></td></tr>)}</tbody></table></div>}
+        {status === "done" && !recent.length && <div className="section-empty"><b>{searchMeta?.unresolvedScopes.length && !scopedRecords.length ? "This scope is not kept current by this site." : `None in the last ${days} days.`}</b>{searchMeta?.unresolvedScopes.length && !scopedRecords.length ? " An empty window here does not mean the FCC has no activity. Import the official response in Explorer to analyze that scope." : mostRecentOutside ? ` Most recent: ${displayDate(mostRecentOutside.authorizationDate)} · ${mostRecentOutside.fccId} · ${mostRecentOutside.granteeName || "grantee unavailable"}.` : " No dated authorization activity was returned for this scope."}</div>}
+        {recent.length > 0 && <div className="table-wrap"><table className="m-table"><thead><tr><th>Date</th><th>FCC ID</th><th>Grantee</th><th>Activity</th><th>Source</th></tr></thead><tbody>{recent.map((record, index) => <tr key={`${record.fccId}-${record.authorizationDate}-${index}`}><td className="date-cell">{displayDate(record.authorizationDate)}</td><td><a href={`/fcc/explorer?q=${encodeURIComponent(record.fccId)}`} className="fcc-id">{record.fccId}</a></td><td><a href={`/fcc/explorer?ids=${encodeURIComponent(record.granteeCode || record.fccId)}`}>{record.granteeName || "–"}</a><span>{record.granteeCode || fccLocation(record)}</span></td><td className="wrap-cell"><b>{record.purposeCategory || "Authorization activity"}</b><span>FCC: {record.applicationPurpose || "–"}</span></td><td><a className="open-record-button" href={fccPublicRecordUrl(record.fccId)} target="_blank" rel="noreferrer">Open FCC ID <ExternalLink size={11} /></a></td></tr>)}</tbody></table></div>}
         <div className="section-note">Recent activity means records with an FCC-reported grant date inside the selected window. This view does not claim to detect modifications or changes between refreshes.</div>
       </section>
 
       <section className="monitor-section" aria-label="FCC authorization changes">
         <div className="section-head"><h2><RefreshCw size={17} /> Authorization changes</h2><div className="section-tools"><span className="section-count">{changedRecent.length} in window</span></div></div>
-        {!changedRecent.length ? <div className="section-empty"><b>No FCC-reported changes in this window.</b> This section only includes records explicitly labeled by the FCC as a Class II permissive change or change in identification.</div> : <div className="table-wrap"><table className="m-table"><thead><tr><th>Date</th><th>FCC ID</th><th>Grantee</th><th>FCC-reported purpose</th></tr></thead><tbody>{changedRecent.map((record, index) => <tr key={`${record.fccId}-change-${index}`}><td>{displayDate(record.authorizationDate)}</td><td><a href={`/fcc/explorer?q=${encodeURIComponent(record.fccId)}`} className="fcc-id">{record.fccId}</a></td><td>{record.granteeName || "—"}</td><td>{record.applicationPurpose || "—"}</td></tr>)}</tbody></table></div>}
+        {!changedRecent.length ? <div className="section-empty"><b>No FCC-reported changes in this window.</b> This section only includes records explicitly labeled by the FCC as a Class II permissive change or change in identification.</div> : <div className="table-wrap"><table className="m-table"><thead><tr><th>Date</th><th>FCC ID</th><th>Grantee</th><th>FCC-reported purpose</th></tr></thead><tbody>{changedRecent.map((record, index) => <tr key={`${record.fccId}-change-${index}`}><td>{displayDate(record.authorizationDate)}</td><td><a href={`/fcc/explorer?q=${encodeURIComponent(record.fccId)}`} className="fcc-id">{record.fccId}</a></td><td>{record.granteeName || "–"}</td><td>{record.applicationPurpose || "–"}</td></tr>)}</tbody></table></div>}
         <div className="section-note">Categories are normalized from the FCC-reported application-purpose value; the original FCC wording remains visible.</div>
       </section>
     </main>

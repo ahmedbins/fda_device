@@ -74,15 +74,15 @@ export type MdallSearchResult = {
 
 const LICENCE_STATUS: Record<string, string> = {
   C: "Cancelled",
-  D: "Issued / conditional",
-  I: "Issued / active",
+  D: "Issued (conditional)",
+  I: "Issued (active)",
   M: "Merged",
   O: "Discontinued at renewal",
   P: "Pending signature",
-  R: "Cancelled — no renewal response",
+  R: "Cancelled (no renewal response)",
   S: "Suspended",
   W: "Withdrawn",
-  Q: "Suspended — invalid QS certification",
+  Q: "Suspended (invalid QS certification)",
   X: "Cancelled QS/2003",
 };
 
@@ -204,8 +204,8 @@ export function normalizeMdallLicence(raw: RawMdallRecord, retrievedAt: string, 
 }
 
 export function mdallLocation(company?: MdallCompany | null) {
-  if (!company) return "—";
-  return [company.city, company.region, company.country].filter(Boolean).join(", ") || "—";
+  if (!company) return "–";
+  return [company.city, company.region, company.country].filter(Boolean).join(", ") || "–";
 }
 
 export function uniqueMdallLicences(licences: MdallLicence[]) {

@@ -45,7 +45,7 @@ test("normalizes Health Canada MDALL licence, company and device payloads", () =
   assert.equal(company?.companyId, 113080);
   assert.equal(licence?.licenceNumber, 113131);
   assert.equal(licence?.riskClassLabel, "Class II");
-  assert.equal(licence?.licenceStatusLabel, "Issued / active");
+  assert.equal(licence?.licenceStatusLabel, "Issued (active)");
   assert.equal(licence?.companyName, "SONOVA AG");
   assert.equal(licence?.source, "HC");
   assert.equal(device?.tradeName, "SONITE RISE");

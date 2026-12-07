@@ -488,7 +488,6 @@ button.nx-bar-row:hover { background: #f6f9fc; }
 .nx-gz-topic.t-broader { background: #f1f3f6; color: var(--nx-ink-2); }
 .nx-gz-topic.t-organization { background: #e6f4ea; color: #1f6b3a; }
 .nx-gz-topic.t-hearing { background: #fdefdc; color: #8a4b0a; }
-.nx-gz-concept { padding: 2px 6px; border: 1px solid var(--nx-line); border-radius: 4px; font: 500 10.5px var(--nx-sans); color: var(--nx-ink-2); }
 .nx-gz-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11.5px; }
 .nx-gz-actions .nx-linklike { font-weight: 500; }
 .nx-gz-actions .nx-muted { font-size: 11px; }

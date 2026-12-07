@@ -97,7 +97,7 @@ export const CONCEPTS: Concept[] = [
   /* ---- Regulatory lifecycle ---- */
   c("licensing", "Licensing", "lifecycle", 3, ["licensing", "licence application", "license application", "licence amendment", "licence renewal", "market authorization", "market authorisation"], { weak: true }),
   c("labelling", "Labelling", "lifecycle", 3, ["labelling", "labeling", "label requirements", "instructions for use", "IFU"]),
-  c("qms", "Quality management (ISO 13485 / MDSAP)", "lifecycle", 4, ["quality management system", "quality system", "ISO 13485", "MDSAP", "Medical Device Single Audit Program", "QMS"]),
+  c("qms", "Quality management (ISO 13485/MDSAP)", "lifecycle", 4, ["quality management system", "quality system", "ISO 13485", "MDSAP", "Medical Device Single Audit Program", "QMS"]),
   c("safety-effectiveness", "Safety and effectiveness", "lifecycle", 3, ["safety and effectiveness", "safety, effectiveness", "safety and efficacy", "safety requirements"]),
   c("clinical", "Clinical evidence", "lifecycle", 3, ["clinical evidence", "clinical data", "clinical trial", "clinical trials", "clinical investigation", "clinical study"]),
   c("investigational", "Investigational testing", "lifecycle", 4, ["investigational testing", "investigational device", "investigational testing authorization"]),
@@ -111,22 +111,22 @@ export const CONCEPTS: Concept[] = [
 
   /* ---- Technology ---- */
   c("samd", "Software as a medical device", "technology", 6, ["software as a medical device", "SaMD", "medical device software", "device software"]),
-  c("software", "Software / firmware", "technology", 2, ["software", "firmware", "software update", "software updates"], { weak: true }),
+  c("software", "Software/firmware", "technology", 2, ["software", "firmware", "software update", "software updates"], { weak: true }),
   c("cyber", "Cybersecurity", "technology", 3, ["cybersecurity", "cyber security", "cyber-security", "vulnerability", "vulnerabilities", "malware"]),
-  c("ai", "AI / machine learning", "technology", 3, ["artificial intelligence", "machine learning", "machine-learning", "AI"], { weak: true }),
+  c("ai", "AI/machine learning", "technology", 3, ["artificial intelligence", "machine learning", "machine-learning", "AI"], { weak: true }),
   c("mlmd", "Machine learning-enabled device", "technology", 6, ["machine learning-enabled medical device", "machine learning enabled medical device", "MLMD", "predetermined change control plan", "PCCP"]),
-  c("privacy", "Privacy / data security", "technology", 2, ["privacy", "personal information", "data security", "data protection", "PIPEDA"], { weak: true }),
-  c("wireless", "Wireless / Bluetooth / RF", "technology", 2, ["wireless", "Bluetooth", "radio frequency", "radiofrequency", "RF", "radio apparatus", "radiocommunication", "spectrum"], { weak: true }),
-  c("emc", "EMC / electrical safety", "technology", 3, ["electromagnetic compatibility", "EMC", "electrical safety", "IEC 60601", "interference-causing equipment", "ICES-"]),
-  c("battery", "Batteries / lithium-ion", "technology", 2, ["battery", "batteries", "lithium-ion", "lithium ion", "lithium battery", "rechargeable", "charging"], { weak: true }),
-  c("sterile", "Sterilization / biocompatibility", "technology", 4, ["sterilization", "sterilisation", "sterile", "biocompatibility", "ISO 10993", "ethylene oxide"]),
+  c("privacy", "Privacy/data security", "technology", 2, ["privacy", "personal information", "data security", "data protection", "PIPEDA"], { weak: true }),
+  c("wireless", "Wireless/Bluetooth/RF", "technology", 2, ["wireless", "Bluetooth", "radio frequency", "radiofrequency", "RF", "radio apparatus", "radiocommunication", "spectrum"], { weak: true }),
+  c("emc", "EMC/electrical safety", "technology", 3, ["electromagnetic compatibility", "EMC", "electrical safety", "IEC 60601", "interference-causing equipment", "ICES-"]),
+  c("battery", "Batteries/lithium-ion", "technology", 2, ["battery", "batteries", "lithium-ion", "lithium ion", "lithium battery", "rechargeable", "charging"], { weak: true }),
+  c("sterile", "Sterilization/biocompatibility", "technology", 4, ["sterilization", "sterilisation", "sterile", "biocompatibility", "ISO 10993", "ethylene oxide"]),
 
   /* ---- Broader regulation that can touch a device business ---- */
   c("accessibility", "Accessibility", "broader", 2, ["accessibility", "Accessible Canada Act", "Accessible Canada Regulations", "accessible", "persons with disabilities", "disability", "disabilities"], { weak: true }),
-  c("trade", "Import / export", "broader", 2, ["import", "imports", "importation", "export", "exports", "exportation", "customs", "tariff", "Customs Tariff"], { weak: true }),
-  c("transport", "Transportation / dangerous goods", "broader", 2, ["dangerous goods", "Transportation of Dangerous Goods", "TDG", "hazardous materials", "shipping"], { weak: true }),
-  c("environment", "Environmental / chemical restrictions", "broader", 2, ["Canadian Environmental Protection Act", "CEPA", "toxic substances", "chemicals management", "Chemicals Management Plan", "PFAS", "plastics", "hazardous waste", "restricted substances", "RoHS"], { weak: true }),
-  c("advertising", "Advertising / claims", "broader", 2, ["advertising", "advertisement", "advertisements", "health claims", "misleading", "marketing authorization"], { weak: true }),
+  c("trade", "Import/export", "broader", 2, ["import", "imports", "importation", "export", "exports", "exportation", "customs", "tariff", "Customs Tariff"], { weak: true }),
+  c("transport", "Transportation/dangerous goods", "broader", 2, ["dangerous goods", "Transportation of Dangerous Goods", "TDG", "hazardous materials", "shipping"], { weak: true }),
+  c("environment", "Environmental/chemical restrictions", "broader", 2, ["Canadian Environmental Protection Act", "CEPA", "toxic substances", "chemicals management", "Chemicals Management Plan", "PFAS", "plastics", "hazardous waste", "restricted substances", "RoHS"], { weak: true }),
+  c("advertising", "Advertising/claims", "broader", 2, ["advertising", "advertisement", "advertisements", "health claims", "misleading", "marketing authorization"], { weak: true }),
   c("fees", "Fees", "broader", 2, ["fee", "fees", "Fees in Respect of", "cost recovery", "user fees", "Service Fees Act"], { weak: true }),
 
   /* ---- Organizations ---- */
@@ -139,24 +139,24 @@ export const CONCEPTS: Concept[] = [
 
   /* ---- Hearing / audiology (base weights; the hearing profile boosts these) ---- */
   c("hearing-aid", "Hearing aid", "hearing", 4, ["hearing aid", "hearing aids", "hearing instrument", "hearing instruments", "hearing device", "hearing devices", "cochlear implant", "cochlear implants", "bone conduction"]),
-  c("audiology", "Audiology / audiometer", "hearing", 3, ["audiology", "audiologist", "audiologists", "audiometer", "audiometers", "audiometric", "audiometry"]),
+  c("audiology", "Audiology/audiometer", "hearing", 3, ["audiology", "audiologist", "audiologists", "audiometer", "audiometers", "audiometric", "audiometry"]),
   c("hearing-loss", "Hearing loss", "hearing", 2, ["hearing loss", "hearing impairment", "hearing impaired", "hard of hearing", "deaf", "deafness", "hearing health"]),
   c("assistive-listening", "Assistive listening", "hearing", 2, ["assistive listening", "assistive device", "assistive devices", "assistive technology", "assistive technologies"]),
-  c("acoustic", "Acoustic / electroacoustic", "hearing", 1, ["acoustic", "electroacoustic", "electro-acoustic", "sound level", "sound levels", "noise exposure", "decibel"], { weak: true }),
+  c("acoustic", "Acoustic/electroacoustic", "hearing", 1, ["acoustic", "electroacoustic", "electro-acoustic", "sound level", "sound levels", "noise exposure", "decibel"], { weak: true }),
   c("hac", "Hearing aid compatibility (HAC)", "hearing", 3, ["hearing aid compatibility", "hearing aid compatible", "RSS-HAC", "HAC"]),
 
   /* ---- Helper context (low weight, used mostly for co-occurrence) ---- */
   c("amendment", "Amendment", "helper", 1, ["amending", "amendment", "amendments", "amend", "amended"], { cap: 2 }),
-  c("regulation", "Regulation / order", "helper", 1, ["regulations", "regulation", "regulatory", "order", "orders", "proposed"], { cap: 2, weak: true }),
-  c("health-product", "Health product / drug", "helper", 2, ["Food and Drug Regulations", "Natural Health Products Regulations", "health product", "health products", "therapeutic product", "therapeutic products", "drug", "drugs", "natural health product", "pharmaceutical"], { cap: 3 }),
+  c("regulation", "Regulation/order", "helper", 1, ["regulations", "regulation", "regulatory", "order", "orders", "proposed"], { cap: 2, weak: true }),
+  c("health-product", "Health product/drug", "helper", 2, ["Food and Drug Regulations", "Natural Health Products Regulations", "health product", "health products", "therapeutic product", "therapeutic products", "drug", "drugs", "natural health product", "pharmaceutical"], { cap: 3 }),
 
   /* ---- Conservative negatives for clearly unrelated topics ---- */
-  c("neg-fisheries", "Fisheries / oceans", "negative", -3, ["fisheries", "fishery", "fishing", "aquaculture", "Fisheries Act"], { cap: 2 }),
-  c("neg-agri", "Agriculture / marketing quotas", "negative", -3, ["agricultural", "agriculture", "marketing quota", "Farm Products", "poultry", "turkey", "dairy", "grain", "livestock"], { cap: 2 }),
-  c("neg-elections", "Elections / parliament housekeeping", "negative", -3, ["Canada Elections Act", "electoral district", "electors", "by-election", "by-elections", "private bills"], { cap: 2 }),
+  c("neg-fisheries", "Fisheries/oceans", "negative", -3, ["fisheries", "fishery", "fishing", "aquaculture", "Fisheries Act"], { cap: 2 }),
+  c("neg-agri", "Agriculture/marketing quotas", "negative", -3, ["agricultural", "agriculture", "marketing quota", "Farm Products", "poultry", "turkey", "dairy", "grain", "livestock"], { cap: 2 }),
+  c("neg-elections", "Elections/parliament housekeeping", "negative", -3, ["Canada Elections Act", "electoral district", "electors", "by-election", "by-elections", "private bills"], { cap: 2 }),
   c("neg-hr", "Personnel notices", "negative", -3, ["Permission granted", "Permission and leave granted", "Public Service Employment Act", "appointment opportunities"], { cap: 2 }),
-  c("neg-sanctions", "Sanctions / economic measures", "negative", -2, ["Special Economic Measures", "sanctions", "United Nations Act"], { cap: 2 }),
-  c("neg-energy", "Energy / utilities", "negative", -2, ["export electricity", "electricity", "pipeline", "hydro", "water-power", "oil and gas", "petroleum"], { cap: 2 }),
+  c("neg-sanctions", "Sanctions/economic measures", "negative", -2, ["Special Economic Measures", "sanctions", "United Nations Act"], { cap: 2 }),
+  c("neg-energy", "Energy/utilities", "negative", -2, ["export electricity", "electricity", "pipeline", "hydro", "water-power", "oil and gas", "petroleum"], { cap: 2 }),
 ];
 
 export const COOCCURRENCE: Cooccurrence[] = [
@@ -198,7 +198,7 @@ export const DEFAULT_CONFIG: ScoringConfig = {
   bodyCharLimit: 20000,
 };
 
-export const INTERNAL_REVIEW_CONFIG: ScoringConfig = {
+export const GAZETTE_REVIEW_CONFIG: ScoringConfig = {
   ...DEFAULT_CONFIG,
   conservativeReview: true,
   bands: [
@@ -219,7 +219,7 @@ export const PROFILES: Profile[] = [
   },
   {
     id: "hearing",
-    name: "Hearing Aids / Audiology",
+    name: "Hearing Aids/Audiology",
     description: "Prioritizes hearing devices, device-wide rules, and manufacturing signals such as substance-list additions. Unrelated drug and cannabis notices rank lower.",
     boosts: {
       "hearing-aid": 2.5, audiology: 2.2, "hearing-loss": 2.2, "assistive-listening": 2.2, acoustic: 2, hac: 2.8,
@@ -529,7 +529,7 @@ export function scoreText(input: ScoreInput, profile: Profile = defaultProfile, 
   penalties.forEach((penalty) => reasons.push(`${penalty.label} (${penalty.points})`));
   if (!reasons.length) reasons.push("No medical-device, regulatory or technology concepts found");
   const depth = input.depth || (body ? "full" : "title");
-  if (depth === "title") reasons.push("Scored on the title and headings only — full text not loaded");
+  if (depth === "title") reasons.push("Scored on the title and headings only. Full text is unavailable.");
 
   return { score, baseScore, priority, raw, matches, bonuses, penalties, adjustments, topics, reasons, depth };
 }

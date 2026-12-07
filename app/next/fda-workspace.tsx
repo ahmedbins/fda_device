@@ -135,7 +135,7 @@ function regionName(code: string) {
 }
 
 function classBadge(value?: string) {
-  return <span className={`nx-class c${value || "u"}`}>{value ? (value === "U" ? "Unclassified" : `Class ${value}`) : "—"}</span>;
+  return <span className={`nx-class c${value || "u"}`}>{value ? (value === "U" ? "Unclassified" : `Class ${value}`) : "–"}</span>;
 }
 
 function readUrl() {
@@ -479,7 +479,7 @@ export default function FdaWorkspace() {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 1600);
     } catch {
-      setError("Could not copy the link — copy it from the address bar instead.");
+      setError("Copy the link from the address bar.");
     }
   };
 
@@ -516,9 +516,9 @@ export default function FdaWorkspace() {
     ];
   };
   const listingColumns: ExcelColumn[] = [
-    { header: "Establishment", width: 30 }, { header: "Roles", width: 30 }, { header: "Owner / operator", width: 28 },
+    { header: "Establishment", width: 30 }, { header: "Roles", width: 30 }, { header: "Owner/operator", width: 28 },
     { header: "Codes", width: 14 }, { header: "Device types", width: 34 }, { header: "Trade names", width: 34 },
-    { header: "Location", width: 22 }, { header: "Country", width: 9 }, { header: "Class", width: 8 }, { header: "510(k) / PMA", width: 14 },
+    { header: "Location", width: 22 }, { header: "Country", width: 9 }, { header: "Class", width: 8 }, { header: "510(k)/PMA", width: 14 },
     { header: "Latest in-scope listing", type: "date", width: 14 }, { header: "Registration #", width: 14 }, { header: "FEI", width: 12 }, { header: "Expiry", width: 8 },
   ];
 
@@ -536,7 +536,7 @@ export default function FdaWorkspace() {
       { header: "Company", width: 32 }, { header: "Operator #", width: 12 }, { header: "Listings", type: "number", width: 10 },
       { header: "Establishments", type: "number", width: 12 }, { header: "Countries", width: 14 }, { header: "Codes covered", width: 16 },
       ...codes.map((code) => ({ header: code, type: "number" as const, width: 8 })),
-      { header: "Trade names", width: 40 }, { header: "510(k) / PMA", width: 20 }, { header: "First listed", type: "date", width: 12 }, { header: "Latest listed", type: "date", width: 12 }, { header: "Roles", width: 34 },
+      { header: "Trade names", width: 40 }, { header: "510(k)/PMA", width: 20 }, { header: "First listed", type: "date", width: 12 }, { header: "Latest listed", type: "date", width: 12 }, { header: "Roles", width: 34 },
     ],
     rows: visibleCompanies.map((company) => [
       company.name, company.operatorNumber, company.listings, company.establishments.length, company.countries.join("; "), company.codes.join("; "),
@@ -573,7 +573,7 @@ export default function FdaWorkspace() {
     <span className="nx-coverage">
       {(codes.length ? codes : company.codes).map((code) => {
         const count = company.codeCounts[code] || 0;
-        return <span key={code} className={`nx-cov ${count ? "on" : ""}`} style={count ? { borderColor: codeColor(code), color: codeColor(code) } : undefined} title={`${code}${CODE_NAMES.get(code) ? ` — ${CODE_NAMES.get(code)}` : ""}: ${count} listing${count === 1 ? "" : "s"}`}>{code}{count > 1 ? <em>{count}</em> : null}</span>;
+        return <span key={code} className={`nx-cov ${count ? "on" : ""}`} style={count ? { borderColor: codeColor(code), color: codeColor(code) } : undefined} title={`${code}${CODE_NAMES.get(code) ? ` · ${CODE_NAMES.get(code)}` : ""}: ${count} listing${count === 1 ? "" : "s"}`}>{code}{count > 1 ? <em>{count}</em> : null}</span>;
       })}
     </span>
   );
@@ -643,7 +643,7 @@ export default function FdaWorkspace() {
           <details ref={morePicker} className="nx-pop left">
             <summary className={`nx-select ${filters.state || filters.establishment ? "on" : ""}`}><SlidersHorizontal size={13} /> More{[filters.state, filters.establishment].filter(Boolean).length ? ` · ${[filters.state, filters.establishment].filter(Boolean).length}` : ""} <ChevronDown size={13} /></summary>
             <div className="nx-pop-menu">
-              <label className="nx-field"><span>State / region code</span><input value={filters.state} onChange={(e) => setFilters({ ...filters, state: e.target.value.toUpperCase().slice(0, 3) })} placeholder="CA" maxLength={3} onKeyDown={(e) => e.key === "Enter" && applyNow()} /></label>
+              <label className="nx-field"><span>State/region code</span><input value={filters.state} onChange={(e) => setFilters({ ...filters, state: e.target.value.toUpperCase().slice(0, 3) })} placeholder="CA" maxLength={3} onKeyDown={(e) => e.key === "Enter" && applyNow()} /></label>
               <label className="nx-field"><span>Establishment role</span><select value={filters.establishment} onChange={(e) => setFilters({ ...filters, establishment: e.target.value })}><option value="">All roles</option>{ESTABLISHMENT_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label>
             </div>
           </details>
@@ -714,17 +714,17 @@ export default function FdaWorkspace() {
                 <div className="nx-scroll">
                   <div className="nx-tiles">
                     <div className="nx-tile"><span>Listings</span><b>{overview.listings.toLocaleString()}</b><small>{capped ? `of ${total.toLocaleString()} in scope` : "FDA filings in scope"}</small></div>
-                    <div className="nx-tile"><span>Companies</span><b>{overview.companies.toLocaleString()}</b><small>owner / operators</small></div>
+                    <div className="nx-tile"><span>Companies</span><b>{overview.companies.toLocaleString()}</b><small>owner/operators</small></div>
                     <div className="nx-tile"><span>Establishments</span><b>{overview.establishments.toLocaleString()}</b><small>registered facilities</small></div>
                     <div className="nx-tile"><span>Countries</span><b>{overview.countries.toLocaleString()}</b><small>{overview.byCountry[0] ? `${overview.byCountry[0].label} leads` : ""}</small></div>
-                    <div className="nx-tile"><span>Codes covered</span><b>{overview.byCode.filter((d) => d.value).length}{selectedCodes.length ? ` / ${selectedCodes.length}` : ""}</b><small>{selectedCodes.length ? "of the selected codes" : "distinct product codes"}</small></div>
+                    <div className="nx-tile"><span>Codes covered</span><b>{overview.byCode.filter((d) => d.value).length}{selectedCodes.length ? `/${selectedCodes.length}` : ""}</b><small>{selectedCodes.length ? "of the selected codes" : "distinct product codes"}</small></div>
                     <button type="button" className="nx-tile link" onClick={() => setTab("companies")}><span>New entrants</span><b>{overview.newCompanies.length.toLocaleString()}</b><small>first in-scope listing ≤ 12 months</small></button>
                   </div>
                   <div className="nx-charts">
                     <section className="nx-chart">
                       <h3>Listings per code</h3>
                       {level === "company" && levelApplies && <p className="nx-chart-note">Only companies covering all {selectedCodes.length} codes are counted.</p>}
-                      {<BarList items={overview.byCode.map((d) => ({ ...d, color: codeColor(d.key), hint: CODE_NAMES.get(d.key) ? `${d.key} — ${CODE_NAMES.get(d.key)}` : d.key }))} total={overview.listings} />}
+                      {<BarList items={overview.byCode.map((d) => ({ ...d, color: codeColor(d.key), hint: CODE_NAMES.get(d.key) ? `${d.key} · ${CODE_NAMES.get(d.key)}` : d.key }))} total={overview.listings} />}
                     </section>
                     <section className="nx-chart wide">
                       <h3>Listings by year <small>in-scope product entries by the year FDA created them</small></h3>
@@ -739,7 +739,7 @@ export default function FdaWorkspace() {
                       {overview.newCompanies.length ? (
                         <ul className="nx-list">
                           {overview.newCompanies.slice(0, 8).map((company) => (
-                            <li key={company.key}><button type="button" onClick={() => openCompany(company.key)}><b>{company.name}</b><span>{company.firstListed} · {company.codes.join(", ")} · {company.countries.join(", ") || "—"}</span></button></li>
+                            <li key={company.key}><button type="button" onClick={() => openCompany(company.key)}><b>{company.name}</b><span>{company.firstListed} · {company.codes.join(", ")} · {company.countries.join(", ") || "–"}</span></button></li>
                           ))}
                           {overview.newCompanies.length > 8 && <li className="nx-list-more"><button type="button" onClick={() => { setTab("companies"); setCompanySort({ key: "first", dir: "desc" }); }}>All {overview.newCompanies.length} in Companies →</button></li>}
                         </ul>
@@ -774,7 +774,7 @@ export default function FdaWorkspace() {
                         <SortHead label="Sites" numeric active={companySort.key === "establishments"} dir={companySort.dir} onClick={() => toggleCompanySort("establishments")} />
                         <SortHead label="Countries" active={companySort.key === "countries"} dir={companySort.dir} onClick={() => toggleCompanySort("countries")} />
                         <th>Trade names</th>
-                        <SortHead label="510(k) / PMA" numeric active={companySort.key === "premarket"} dir={companySort.dir} onClick={() => toggleCompanySort("premarket")} />
+                        <SortHead label="510(k)/PMA" numeric active={companySort.key === "premarket"} dir={companySort.dir} onClick={() => toggleCompanySort("premarket")} />
                         <SortHead label="First listed" active={companySort.key === "first"} dir={companySort.dir} onClick={() => toggleCompanySort("first")} />
                         <SortHead label="Latest" active={companySort.key === "latest"} dir={companySort.dir} onClick={() => toggleCompanySort("latest")} />
                       </tr></thead>
@@ -786,11 +786,11 @@ export default function FdaWorkspace() {
                             <td>{codeChips(company)}</td>
                             <td className="nx-num"><b>{company.listings.toLocaleString()}</b></td>
                             <td className="nx-num">{company.establishments.length.toLocaleString()}</td>
-                            <td>{company.countries.length ? company.countries.slice(0, 4).map((country) => <span key={country} className="nx-code dim">{country}</span>) : "—"}{company.countries.length > 4 && <span className="nx-code dim">+{company.countries.length - 4}</span>}</td>
+                            <td>{company.countries.length ? company.countries.slice(0, 4).map((country) => <span key={country} className="nx-code dim">{country}</span>) : "–"}{company.countries.length > 4 && <span className="nx-code dim">+{company.countries.length - 4}</span>}</td>
                             <td><div className="nx-names">{company.tradeNames.length ? company.tradeNames.slice(0, 2).map((name) => <span key={name} title={name}>{name}</span>) : <em>None listed</em>}{company.tradeNames.length > 2 && <em>+{company.tradeNames.length - 2} more</em>}</div></td>
-                            <td className="nx-num">{company.premarket.length || "—"}</td>
-                            <td className="nx-mono">{company.firstListed || "—"}</td>
-                            <td className="nx-mono">{company.latestListed || "—"}</td>
+                            <td className="nx-num">{company.premarket.length || "–"}</td>
+                            <td className="nx-mono">{company.firstListed || "–"}</td>
+                            <td className="nx-mono">{company.latestListed || "–"}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -814,13 +814,13 @@ export default function FdaWorkspace() {
                     <table className="nx-table">
                       <thead><tr>
                         <SortHead label="Establishment" active={listingSort.key === "establishment"} dir={listingSort.dir} onClick={() => toggleListingSort("establishment")} />
-                        <SortHead label="Owner / operator" active={listingSort.key === "company"} dir={listingSort.dir} onClick={() => toggleListingSort("company")} />
+                        <SortHead label="Owner/operator" active={listingSort.key === "company"} dir={listingSort.dir} onClick={() => toggleListingSort("company")} />
                         <SortHead label="Codes" active={listingSort.key === "codes"} dir={listingSort.dir} onClick={() => toggleListingSort("codes")} />
                         <th>Device type</th>
                         <th>Trade names</th>
                         <SortHead label="Location" active={listingSort.key === "country"} dir={listingSort.dir} onClick={() => toggleListingSort("country")} />
                         <SortHead label="Class" active={listingSort.key === "class"} dir={listingSort.dir} onClick={() => toggleListingSort("class")} />
-                        <SortHead label="510(k) / PMA" active={listingSort.key === "premarket"} dir={listingSort.dir} onClick={() => toggleListingSort("premarket")} />
+                        <SortHead label="510(k)/PMA" active={listingSort.key === "premarket"} dir={listingSort.dir} onClick={() => toggleListingSort("premarket")} />
                         <SortHead label="Listed" active={listingSort.key === "latest"} dir={listingSort.dir} onClick={() => toggleListingSort("latest")} />
                       </tr></thead>
                       <tbody>
@@ -838,8 +838,8 @@ export default function FdaWorkspace() {
                               <td><div className="nx-names">{names.length ? names.slice(0, 2).map((name) => <span key={name} title={name}>{name}</span>) : <em>None listed</em>}{names.length > 2 && <em>+{names.length - 2} more</em>}</div></td>
                               <td>{locationSummary(record)}</td>
                               <td>{classBadge(primary?.openfda?.device_class)}</td>
-                              <td className="nx-mono">{premarketSummary(record) || "—"}</td>
-                              <td className="nx-mono">{latestListingDate(record, applied) || "—"}</td>
+                              <td className="nx-mono">{premarketSummary(record) || "–"}</td>
+                              <td className="nx-mono">{latestListingDate(record, applied) || "–"}</td>
                             </tr>
                           );
                         })}
@@ -887,7 +887,7 @@ export default function FdaWorkspace() {
                     <h3><PackageSearch size={14} /> New listings <em>{recentListings.length}</em><span className="nx-subbar-actions"><button type="button" className="nx-btn small" onClick={() => exportListings([...new Set(recentListings.map((entry) => entry.record))], "new-listings")} disabled={!recentListings.length}><ArrowDownToLine size={12} /> Excel</button></span></h3>
                     {recentListings.length ? (
                       <div className="nx-table-wrap"><table className="nx-table nx-table-compact"><thead><tr><th>Created</th><th>Code</th><th>Device type</th><th>Company</th><th>Establishment</th><th>Location</th></tr></thead><tbody>
-                        {recentListings.map((entry, index) => <tr key={`${entry.createdDate}-${index}`} onClick={() => openListing(entry.record)} tabIndex={0}><td className="nx-mono">{entry.createdDate}</td><td><span className="nx-code" style={{ background: "transparent", border: `1px solid ${codeColor(entry.code)}`, color: codeColor(entry.code) }}>{entry.code}</span></td><td>{entry.product.openfda?.device_name || "—"}</td><td><b>{companyName(entry.record)}</b></td><td>{firmName(entry.record)}</td><td>{locationSummary(entry.record)}</td></tr>)}
+                        {recentListings.map((entry, index) => <tr key={`${entry.createdDate}-${index}`} onClick={() => openListing(entry.record)} tabIndex={0}><td className="nx-mono">{entry.createdDate}</td><td><span className="nx-code" style={{ background: "transparent", border: `1px solid ${codeColor(entry.code)}`, color: codeColor(entry.code) }}>{entry.code}</span></td><td>{entry.product.openfda?.device_name || "–"}</td><td><b>{companyName(entry.record)}</b></td><td>{firmName(entry.record)}</td><td>{locationSummary(entry.record)}</td></tr>)}
                       </tbody></table></div>
                     ) : <p className="nx-chart-empty">No in-scope listing was created in the last {days} days.</p>}
                   </section>
@@ -898,7 +898,7 @@ export default function FdaWorkspace() {
                       <div className="nx-table-wrap"><table className="nx-table nx-table-compact"><thead><tr><th>Decision</th><th>K number</th><th>Applicant</th><th>Device</th><th>Code</th><th>Outcome</th></tr></thead><tbody>
                         {recentClearances.map((row) => <tr key={row.kNumber}><td className="nx-mono">{row.decisionDate}</td><td><a className="nx-ext" href={kLink(row.kNumber)} target="_blank" rel="noreferrer">{row.kNumber} <ExternalLink size={10} /></a></td><td><b>{row.applicant}</b></td><td>{row.deviceName}</td><td><span className="nx-code">{row.code}</span></td><td>{row.decision} · {row.clearanceType}</td></tr>)}
                       </tbody></table></div>
-                    ) : <p className="nx-chart-empty">None in the last {days} days.{changes.clearances.rows[0] ? ` Most recent: ${changes.clearances.rows[0].decisionDate} — ${changes.clearances.rows[0].applicant}.` : ""}</p>)}
+                    ) : <p className="nx-chart-empty">None in the last {days} days.{changes.clearances.rows[0] ? ` Most recent: ${changes.clearances.rows[0].decisionDate} · ${changes.clearances.rows[0].applicant}.` : ""}</p>)}
                   </section>
                   <section className="nx-change">
                     <h3><TriangleAlert size={14} /> Recalls <em>{recentRecalls.length}</em>{sectionState(changes?.recalls)}{changes?.recalls.datasetDate && <span className="nx-muted">FDA data as of {changes.recalls.datasetDate}</span>}</h3>
@@ -907,7 +907,7 @@ export default function FdaWorkspace() {
                       <div className="nx-table-wrap"><table className="nx-table nx-table-compact"><thead><tr><th>Initiated</th><th>Code</th><th>Recalling firm</th><th>Product</th><th>Reason</th><th>Status</th></tr></thead><tbody>
                         {recentRecalls.map((row, index) => <tr key={`${row.cfresId || row.initiated}-${index}`}><td className="nx-mono">{row.initiated}</td><td><span className="nx-code">{row.code}</span></td><td><b>{row.firm}</b></td><td>{row.product}</td><td className="nx-wrap" title={row.reason}>{row.reason}</td><td>{row.cfresId ? <a className="nx-ext" href={`https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id=${row.cfresId}`} target="_blank" rel="noreferrer">{row.status} <ExternalLink size={10} /></a> : row.status}</td></tr>)}
                       </tbody></table></div>
-                    ) : <p className="nx-chart-empty">None in the last {days} days.{changes.recalls.rows[0] ? ` Most recent: ${changes.recalls.rows[0].initiated} — ${changes.recalls.rows[0].firm}.` : " No recalls on record for these codes."}</p>)}
+                    ) : <p className="nx-chart-empty">None in the last {days} days.{changes.recalls.rows[0] ? ` Most recent: ${changes.recalls.rows[0].initiated} · ${changes.recalls.rows[0].firm}.` : " No recalls on record for these codes."}</p>)}
                   </section>
                   <section className="nx-change">
                     <h3><Activity size={14} /> Adverse events (MAUDE) <em>{recentEvents.length}{changes?.events.capped && recentEvents.length === changes.events.rows.length && recentEvents.length ? "+" : ""}</em>{sectionState(changes?.events)}{changes?.events.datasetDate && <span className="nx-muted">FDA data as of {changes.events.datasetDate}</span>}</h3>
@@ -916,7 +916,7 @@ export default function FdaWorkspace() {
                       <div className="nx-table-wrap"><table className="nx-table nx-table-compact"><thead><tr><th>Received</th><th>Type</th><th>Brand</th><th>Manufacturer</th><th>Code</th></tr></thead><tbody>
                         {recentEvents.map((row, index) => <tr key={`${row.reportKey || row.received}-${index}`}><td className="nx-mono">{row.received}</td><td><span className={`nx-pill ${/death|injury/i.test(row.eventType) ? "bad" : ""}`}>{row.eventType}</span></td><td><b>{row.brand}</b></td><td>{row.manufacturer}</td><td><span className="nx-code">{row.code}</span></td></tr>)}
                       </tbody></table></div>
-                    ) : <p className="nx-chart-empty">None in the last {days} days.{changes.events.rows[0] ? ` Most recent: ${changes.events.rows[0].received} — ${changes.events.rows[0].brand}.` : ""}</p>)}
+                    ) : <p className="nx-chart-empty">None in the last {days} days.{changes.events.rows[0] ? ` Most recent: ${changes.events.rows[0].received} · ${changes.events.rows[0].brand}.` : ""}</p>)}
                     {changes?.events.status === "done" && <p className="nx-footnote">Showing the latest {Math.min(changes.events.rows.length, FETCH_LIMIT)} of {changes.events.total.toLocaleString()} reports on record. MAUDE entries are raw reports, not confirmed device problems, and recent months arrive with a lag.</p>}
                   </section>
                 </div>
@@ -943,9 +943,9 @@ export default function FdaWorkspace() {
             </div>
             <div className="nx-kv">
               <div><span>Listings in scope</span><b>{paneCompany.listings}</b></div>
-              <div><span>Codes covered</span><b>{paneCompany.codes.length}{selectedCodes.length ? ` / ${selectedCodes.length}` : ""}</b></div>
-              <div><span>First listed</span><b>{paneCompany.firstListed || "—"}</b></div>
-              <div><span>Latest listed</span><b>{paneCompany.latestListed || "—"}</b></div>
+              <div><span>Codes covered</span><b>{paneCompany.codes.length}{selectedCodes.length ? `/${selectedCodes.length}` : ""}</b></div>
+              <div><span>First listed</span><b>{paneCompany.firstListed || "–"}</b></div>
+              <div><span>Latest listed</span><b>{paneCompany.latestListed || "–"}</b></div>
             </div>
             <section className="nx-detail-section">
               <h3>Coverage</h3>
@@ -969,7 +969,7 @@ export default function FdaWorkspace() {
                   {paneCompany.records.filter((record) => matchingProducts(record, applied).some((p) => p.product_code === code)).map((record, index) => (
                     <button key={`${record.registration?.registration_number}-${index}`} type="button" className="nx-listing-line" onClick={() => openListing(record)}>
                       <b>{listedDeviceNames(record).slice(0, 2).join(", ") || matchingProducts(record, applied).find((p) => p.product_code === code)?.openfda?.device_name || "Unnamed device"}</b>
-                      <span>{firmName(record)} · {record.registration?.iso_country_code || "—"}{premarketSummary(record) ? ` · ${premarketSummary(record)}` : ""}{latestListingDate(record, applied) ? ` · ${latestListingDate(record, applied)}` : ""}</span>
+                      <span>{firmName(record)} · {record.registration?.iso_country_code || "–"}{premarketSummary(record) ? ` · ${premarketSummary(record)}` : ""}{latestListingDate(record, applied) ? ` · ${latestListingDate(record, applied)}` : ""}</span>
                     </button>
                   ))}
                 </div>
@@ -977,7 +977,7 @@ export default function FdaWorkspace() {
             </section>
             {paneCompany.premarket.length > 0 && (
               <section className="nx-detail-section">
-                <h3>510(k) / PMA</h3>
+                <h3>510(k)/PMA</h3>
                 <div className="nx-chips">{paneCompany.premarket.map((value) => (kLink(value) ? <a key={value} className="nx-ext" href={kLink(value)} target="_blank" rel="noreferrer">{value} <ExternalLink size={10} /></a> : <span key={value}>{value}</span>))}</div>
               </section>
             )}
@@ -999,7 +999,7 @@ export default function FdaWorkspace() {
             <aside className="nx-detail" aria-label="Listing details">
               <div className="nx-detail-head">
                 <div>
-                  <span className="nx-eyebrow">Listing · REG {record.registration?.registration_number || "—"}</span>
+                  <span className="nx-eyebrow">Listing · REG {record.registration?.registration_number || "–"}</span>
                   <h2>{firmName(record)}</h2>
                   <p><MapPin size={12} /> {locationSummary(record)}</p>
                 </div>
@@ -1010,11 +1010,11 @@ export default function FdaWorkspace() {
                 {premarketSummary(record) && kLink(premarketSummary(record).split(" · ")[0]) && <a className="nx-btn small" href={kLink(premarketSummary(record).split(" · ")[0])} target="_blank" rel="noreferrer"><ExternalLink size={12} /> {premarketSummary(record).split(" · ")[0]} on FDA</a>}
               </div>
               <div className="nx-kv">
-                <div><span>Registration #</span><b>{record.registration?.registration_number || "—"}</b></div>
-                <div><span>FEI number</span><b>{record.registration?.fei_number || "—"}</b></div>
-                <div><span>510(k) / PMA</span><b>{premarketSummary(record) || "—"}</b></div>
-                <div><span>Expiry year</span><b>{record.registration?.reg_expiry_date_year || "—"}</b></div>
-                <div><span>Owner / operator</span><b className="sans">{companyName(record)}</b></div>
+                <div><span>Registration #</span><b>{record.registration?.registration_number || "–"}</b></div>
+                <div><span>FEI number</span><b>{record.registration?.fei_number || "–"}</b></div>
+                <div><span>510(k)/PMA</span><b>{premarketSummary(record) || "–"}</b></div>
+                <div><span>Expiry year</span><b>{record.registration?.reg_expiry_date_year || "–"}</b></div>
+                <div><span>Owner/operator</span><b className="sans">{companyName(record)}</b></div>
                 <div><span>Products on listing</span><b>{record.products?.length || 0}</b></div>
               </div>
               <section className="nx-detail-section">
@@ -1025,9 +1025,9 @@ export default function FdaWorkspace() {
                 <h3><PackageSearch size={13} /> Products on this listing{selectedCodes.length > 0 && <i>{listingProducts.filter((entry) => entry.matches).length} in scope</i>}</h3>
                 {listingProducts.map(({ product, matches }, index) => (
                   <article key={`${product.product_code}-${index}`} className={`nx-product ${selectedCodes.length && !matches ? "dim" : ""}`}>
-                    <div><span className="nx-code" style={matches ? { background: "transparent", border: `1px solid ${codeColor(product.product_code || "")}`, color: codeColor(product.product_code || "") } : undefined}>{product.product_code || "—"}</span>{classBadge(product.openfda?.device_class)}{product.product_code && <a className="nx-ext" href={codeLink(product.product_code)} target="_blank" rel="noreferrer" title="FDA product classification"><ExternalLink size={10} /></a>}</div>
+                    <div><span className="nx-code" style={matches ? { background: "transparent", border: `1px solid ${codeColor(product.product_code || "")}`, color: codeColor(product.product_code || "") } : undefined}>{product.product_code || "–"}</span>{classBadge(product.openfda?.device_class)}{product.product_code && <a className="nx-ext" href={codeLink(product.product_code)} target="_blank" rel="noreferrer" title="FDA product classification"><ExternalLink size={10} /></a>}</div>
                     <h4>{product.openfda?.device_name || "Unnamed device"}</h4>
-                    <p>{product.openfda?.medical_specialty_description || "Specialty unavailable"} · Regulation {product.openfda?.regulation_number || "—"}{product.created_date ? ` · Listed ${String(product.created_date).slice(0, 10)}` : ""}</p>
+                    <p>{product.openfda?.medical_specialty_description || "Specialty unavailable"} · Regulation {product.openfda?.regulation_number || "–"}{product.created_date ? ` · Listed ${String(product.created_date).slice(0, 10)}` : ""}</p>
                   </article>
                 ))}
               </section>
@@ -1072,7 +1072,7 @@ export default function FdaWorkspace() {
       <footer className="nx-status">
         <span className="nx-dot" aria-hidden="true" />
         <span className="nx-live">openFDA live</span>
-        {datasetUpdated && <span title="The date openFDA last rebuilt this dataset — newer records aren't published yet.">FDA data as of {datasetUpdated}</span>}
+        {datasetUpdated && <span title="The date openFDA last rebuilt this dataset. Newer records aren't published yet.">FDA data as of {datasetUpdated}</span>}
         {fetchedAt && <span title="When this page last called the live API.">Pulled {fetchedAt.toLocaleString([], timeFormat)}</span>}
         {datasetTotal > 0 && <span>{datasetTotal.toLocaleString()} listings in dataset</span>}
         <div className="right">{hasSearched && <span>{scoped.length.toLocaleString()} listings · {companies.length.toLocaleString()} companies in scope</span>}</div>

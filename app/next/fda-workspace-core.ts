@@ -37,7 +37,7 @@ export function scopeProducts(records: readonly RecordItem[], filters: ExplorerF
       out.push({
         record,
         product,
-        code: normalizeCode(product.product_code) || "—",
+        code: normalizeCode(product.product_code) || "–",
         createdDate,
         year: /^\d{4}/.test(createdDate) ? Number(createdDate.slice(0, 4)) : null,
       });
@@ -128,7 +128,7 @@ export function buildCompanies(records: readonly RecordItem[], filters: Explorer
     const establishmentKey = registrationNumber || `${firmName(record)}|${locationSummary(record)}`.toLowerCase();
     if (!group.establishments.has(establishmentKey)) {
       group.establishments.set(establishmentKey, {
-        registrationNumber: registrationNumber || "—",
+        registrationNumber: registrationNumber || "–",
         name: firmName(record),
         role: record.establishment_type?.[0] || "Role not listed",
         location: locationSummary(record),
@@ -149,7 +149,7 @@ export function buildCompanies(records: readonly RecordItem[], filters: Explorer
     });
     const seenCodes = new Set<string>();
     matchingProducts(record, filters).forEach((product) => {
-      const code = normalizeCode(product.product_code) || "—";
+      const code = normalizeCode(product.product_code) || "–";
       if (!seenCodes.has(code)) {
         seenCodes.add(code);
         group.codeCounts[code] = (group.codeCounts[code] || 0) + 1;
@@ -324,7 +324,7 @@ export function latestListingDate(record: RecordItem, filters: ExplorerFilters) 
 export type CompareRow = { label: string; values: string[] };
 
 export function compareCompanies(companies: readonly CompanyRow[], codes: readonly string[]): CompareRow[] {
-  const list = (values: string[], max = 4) => (values.length ? `${values.slice(0, max).join(", ")}${values.length > max ? ` +${values.length - max}` : ""}` : "—");
+  const list = (values: string[], max = 4) => (values.length ? `${values.slice(0, max).join(", ")}${values.length > max ? ` +${values.length - max}` : ""}` : "–");
   const rows: CompareRow[] = [
     { label: "Listings in scope", values: companies.map((company) => String(company.listings)) },
     { label: "Establishments", values: companies.map((company) => String(company.establishments.length)) },
@@ -334,9 +334,9 @@ export function compareCompanies(companies: readonly CompanyRow[], codes: readon
   codes.forEach((code) => rows.push({ label: `${code} listings`, values: companies.map((company) => String(company.codeCounts[code] || 0)) }));
   rows.push(
     { label: "Trade names", values: companies.map((company) => `${company.tradeNames.length}${company.tradeNames.length ? ` · ${list(company.tradeNames, 3)}` : ""}`) },
-    { label: "510(k) / PMA", values: companies.map((company) => list(company.premarket, 4)) },
-    { label: "First listed in scope", values: companies.map((company) => company.firstListed || "—") },
-    { label: "Latest listed in scope", values: companies.map((company) => company.latestListed || "—") },
+    { label: "510(k)/PMA", values: companies.map((company) => list(company.premarket, 4)) },
+    { label: "First listed in scope", values: companies.map((company) => company.firstListed || "–") },
+    { label: "Latest listed in scope", values: companies.map((company) => company.latestListed || "–") },
     { label: "Establishment roles", values: companies.map((company) => list(company.roles, 3)) },
   );
   return rows;
@@ -363,7 +363,7 @@ export type MatchLevel = "any" | "listing" | "company";
  */
 export const MATCH_LEVELS: { value: MatchLevel; label: string; hint: string }[] = [
   { value: "any", label: "Any code", hint: "Companies and listings with at least one selected code." },
-  { value: "company", label: "All codes · one company", hint: "Only companies whose listings, taken together, cover every selected code — and all of their in-scope listings." },
+  { value: "company", label: "All codes · one company", hint: "Only companies whose listings, taken together, cover every selected code · and all of their in-scope listings." },
 ];
 
 export function asMatchLevel(value: unknown): MatchLevel {

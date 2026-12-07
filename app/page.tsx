@@ -118,15 +118,15 @@ type UdiColumn = "company" | "brand" | "model" | "primaryDi" | "codes" | "premar
 
 const RECORD_COLUMN_OPTIONS: { key: RecordColumn; label: string; hint: string }[] = [
   { key: "establishment", label: "Establishment", hint: "Registered facility name" },
-  { key: "ownerOperator", label: "Owner / operator", hint: "Parent company or legal operator" },
+  { key: "ownerOperator", label: "Owner/operator", hint: "Parent company or legal operator" },
   { key: "primaryDevice", label: "Primary device", hint: "First matching FDA device type" },
   { key: "productCodes", label: "Product codes", hint: "Matching FDA product codes" },
   { key: "listedProducts", label: "Listed products", hint: "Matching product entries on the record" },
   { key: "tradeNames", label: "Trade names", hint: "Proprietary device names" },
   { key: "location", label: "Location", hint: "City, state and country" },
-  { key: "listed", label: "Listed", hint: "Date the matching product entry was created — sortable" },
+  { key: "listed", label: "Listed", hint: "Date the matching product entry was created (sortable)" },
   { key: "deviceClass", label: "Device class", hint: "FDA regulatory class" },
-  { key: "premarket", label: "510(k) / PMA", hint: "Premarket submission behind the listing, linked to FDA" },
+  { key: "premarket", label: "510(k)/PMA", hint: "Premarket submission behind the listing, linked to FDA" },
   { key: "expiry", label: "Expiry year", hint: "Registration expiry year" },
   { key: "registrationNumber", label: "Registration #", hint: "FDA registration number" },
   { key: "feiNumber", label: "FEI number", hint: "FDA establishment identifier" },
@@ -135,7 +135,7 @@ const RECORD_COLUMN_OPTIONS: { key: RecordColumn; label: string; hint: string }[
 const MATRIX_COLUMN_OPTIONS: { key: MatrixColumn; label: string; hint: string; numeric?: boolean }[] = [
   { key: "productCode", label: "Product code", hint: "FDA product code" },
   { key: "deviceType", label: "Device type", hint: "FDA device classification name" },
-  { key: "company", label: "Company", hint: "Owner / operator" },
+  { key: "company", label: "Company", hint: "Owner/operator" },
   { key: "coverage", label: "Codes held", hint: "Which of the selected codes this company's listings cover" },
   { key: "listedDeviceCount", label: "Listed devices", hint: "Unique proprietary names for this company and code", numeric: true },
   { key: "registeredDevices", label: "Registered devices", hint: "Unique proprietary device names" },
@@ -152,11 +152,11 @@ const MATRIX_KEYS = MATRIX_COLUMN_OPTIONS.map((option) => option.key);
 const UDI_COLUMN_OPTIONS: { key: UdiColumn; label: string; hint: string }[] = [
   { key: "company", label: "Labeler", hint: "Company that published the GUDID record" },
   { key: "brand", label: "Brand", hint: "Brand name on the label" },
-  { key: "model", label: "Version / model", hint: "Version or model number and catalog number" },
+  { key: "model", label: "Version/model", hint: "Version or model number and catalog number" },
   { key: "primaryDi", label: "Primary DI (GTIN)", hint: "Primary device identifier and issuing agency" },
   { key: "codes", label: "Product codes", hint: "Every product code on the device record" },
-  { key: "premarket", label: "Premarket submission", hint: "510(k) / PMA / De Novo declared by the labeler, or exemption" },
-  { key: "rxOtc", label: "Rx / OTC", hint: "Prescription or over-the-counter" },
+  { key: "premarket", label: "Premarket submission", hint: "510(k)/PMA/De Novo declared by the labeler, or exemption" },
+  { key: "rxOtc", label: "Rx/OTC", hint: "Prescription or over-the-counter" },
   { key: "published", label: "Published", hint: "GUDID publish date and current version" },
   { key: "status", label: "Status", hint: "Record status and commercial distribution" },
   { key: "description", label: "Description", hint: "Device description from the record" },
@@ -251,7 +251,7 @@ function premarketIds(item: RecordItem) {
 /** A premarket number as a link to the FDA database when the format is recognised, plain text otherwise. */
 function PremarketLinks({ item, stop = false }: { item: RecordItem; stop?: boolean }) {
   const ids = premarketIds(item);
-  if (!ids.length) return <b className="mono-value">—</b>;
+  if (!ids.length) return <b className="mono-value">–</b>;
   return (
     <>
       {ids.map((id, index) => {
@@ -420,12 +420,12 @@ export default function Home() {
   const allTogether = viewMode !== "records" && codeMatchApplies(appliedFilters);
   const matchHint = isUdi
     ? (filters.codeMatch === "all"
-      ? (filters.productCodes.length > 1 ? "Only device records that carry every selected code — e.g. a hearing aid filed under OSM and KLW." : "All needs two or more codes — add another to require them on the same device record.")
+      ? (filters.productCodes.length > 1 ? "Only device records that carry every selected code, such as a hearing aid filed under OSM and KLW." : "All needs two or more codes. Add another to require them on the same device record.")
       : "Device records carrying at least one selected code.")
     : filters.codeMatch === "all"
       ? (filters.productCodes.length > 1
         ? "Only companies whose listings cover every selected code, listed company by company."
-        : "All needs two or more codes — add another to require every code per company.")
+        : "All needs two or more codes. Add another to require every code per company.")
       : "Companies with a listing for at least one selected code.";
   const udiIgnored = udiIgnoredFilters(filters);
 
@@ -1099,7 +1099,7 @@ export default function Home() {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 1600);
     } catch {
-      setError("Could not copy the link — copy it from the address bar instead.");
+      setError("Copy the link from the address bar.");
     }
   };
 
@@ -1153,7 +1153,7 @@ export default function Home() {
 
   const exportCount = Math.min(total, EXPORT_CAP);
   const dateTimeFormat: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" };
-  const freshnessHint = "\"FDA data as of\" is the date openFDA last rebuilt this dataset — records newer than that aren't published yet. \"Pulled\" is when this page last called the live API.";
+  const freshnessHint = "\"FDA data as of\" is the date openFDA last rebuilt this dataset. Records newer than that aren't published yet. \"Pulled\" is when this page last called the live API.";
   const nothingToShow = isUdi ? !udiDevices.length : isMatrix ? !matrixRows.length : !records.length;
   const showNoResults = hasSearched && !loading && !error && nothingToShow;
   const showEmpty = nothingToShow && !loading && !showNoResults;
@@ -1287,7 +1287,7 @@ export default function Home() {
     <div className="code-count-strip" aria-label="Matches per product code">
       <span className="strip-label"><Filter size={12} /> Per code{isUdi ? " · devices" : ""}</span>
       {codeCounts.map(({ code, count }) => (
-        <span key={code} className={`code-count${count ? "" : " zero"}${codeUnknown(code) ? " unknown" : ""}`} title={codeUnknown(code) ? `openFDA has no product code ${code} — check the spelling` : codeLabel(code)}>
+        <span key={code} className={`code-count${count ? "" : " zero"}${codeUnknown(code) ? " unknown" : ""}`} title={codeUnknown(code) ? `openFDA has no product code ${code}. Check the spelling` : codeLabel(code)}>
           <b>{code}</b> {count.toLocaleString()}
           {showCodeNames && codeInfo.get(code)?.name && <small>{codeInfo.get(code)?.name}</small>}
           {codeUnknown(code) && <small>not an FDA code</small>}
@@ -1309,7 +1309,7 @@ export default function Home() {
   const matrixCell = (row: MatrixRow, column: MatrixColumn, repeat: boolean) => {
     switch (column) {
       case "productCode":
-        return <td key={column}><button type="button" className="code-pill clickable" title={`${codeLabel(row.productCode)} — click to filter by this code`} onClick={() => addCodeFilter(row.productCode)}>{row.productCode}</button></td>;
+        return <td key={column}><button type="button" className="code-pill clickable" title={`${codeLabel(row.productCode)}. Click to filter by this code`} onClick={() => addCodeFilter(row.productCode)}>{row.productCode}</button></td>;
       case "deviceType":
         return <td key={column}><b>{row.deviceType}</b></td>;
       case "company":
@@ -1328,7 +1328,7 @@ export default function Home() {
           <td key={column}>
             <div className="coverage-row">
               {selectedCodes.length
-                ? selectedCodes.map((code) => <span key={code} className={`code-pill${held.has(code) ? "" : " missing"}`} title={`${codeLabel(code)} — ${held.has(code) ? "held by this company" : "not held by this company"}`}>{code}</span>)
+                ? selectedCodes.map((code) => <span key={code} className={`code-pill${held.has(code) ? "" : " missing"}`} title={`${codeLabel(code)} · ${held.has(code) ? "held by this company" : "not held by this company"}`}>{code}</span>)
                 : <span className="code-pill">{row.productCode}</span>}
             </div>
           </td>
@@ -1355,32 +1355,32 @@ export default function Home() {
       case "establishments":
         return <td key={column} className="count-cell"><b>{row.establishments.toLocaleString()}</b></td>;
       case "deviceClass":
-        return <td key={column}><div className="pill-row">{row.deviceClasses.length ? row.deviceClasses.map((value) => <span key={value} className={`class-badge class-${value.toLowerCase()}`}>Class {value}</span>) : "—"}</div></td>;
+        return <td key={column}><div className="pill-row">{row.deviceClasses.length ? row.deviceClasses.map((value) => <span key={value} className={`class-badge class-${value.toLowerCase()}`}>Class {value}</span>) : "–"}</div></td>;
       case "specialty":
-        return <td key={column}><span className="cell-list">{row.specialties.join(" · ") || "—"}</span></td>;
+        return <td key={column}><span className="cell-list">{row.specialties.join(" · ") || "–"}</span></td>;
       case "countries":
-        return <td key={column}><div className="pill-row">{row.countries.length ? row.countries.map((value) => <span key={value} className="code-pill neutral">{value}</span>) : "—"}</div></td>;
+        return <td key={column}><div className="pill-row">{row.countries.length ? row.countries.map((value) => <span key={value} className="code-pill neutral">{value}</span>) : "–"}</div></td>;
       case "latestListing":
-        return <td key={column}><b className="mono-value">{row.latestListing || "—"}</b></td>;
+        return <td key={column}><b className="mono-value">{row.latestListing || "–"}</b></td>;
     }
   };
 
   const udiCell = (device: UdiDevice, column: UdiColumn) => {
     switch (column) {
       case "company":
-        return <td key={column} className="labeler-cell"><b>{device.company || "—"}</b><span>{device.duns ? `DUNS ${device.duns}` : "DUNS not listed"}</span></td>;
+        return <td key={column} className="labeler-cell"><b>{device.company || "–"}</b><span>{device.duns ? `DUNS ${device.duns}` : "DUNS not listed"}</span></td>;
       case "brand":
         return <td key={column} className="brand-cell"><b>{device.brand || "Unnamed device"}</b><span title={device.description || undefined}>{device.description || "No description"}</span></td>;
       case "model":
-        return <td key={column}><b className="mono-value">{device.model || "—"}</b><span>{device.catalog ? `Cat. ${device.catalog}` : "No catalog number"}</span></td>;
+        return <td key={column}><b className="mono-value">{device.model || "–"}</b><span>{device.catalog ? `Cat. ${device.catalog}` : "No catalog number"}</span></td>;
       case "primaryDi":
-        return <td key={column}><b className="mono-value">{device.primaryDi || "—"}</b><span>{device.primaryAgency || "Agency unknown"} · {device.identifiers.length} identifier{device.identifiers.length === 1 ? "" : "s"}</span></td>;
+        return <td key={column}><b className="mono-value">{device.primaryDi || "–"}</b><span>{device.primaryAgency || "Agency unknown"} · {device.identifiers.length} identifier{device.identifiers.length === 1 ? "" : "s"}</span></td>;
       case "codes":
         return (
           <td key={column}>
             <div className="pill-row">
-              {device.codeList.map((code) => <button key={code} type="button" className={`code-pill clickable${selectedCodes.includes(code) ? " hit" : " neutral"}`} title={`${codeLabel(code)} — click to filter by this code`} onClick={(e) => { e.stopPropagation(); addCodeFilter(code); }}>{code}</button>)}
-              {!device.codeList.length && <span className="code-pill">—</span>}
+              {device.codeList.map((code) => <button key={code} type="button" className={`code-pill clickable${selectedCodes.includes(code) ? " hit" : " neutral"}`} title={`${codeLabel(code)}. Click to filter by this code`} onClick={(e) => { e.stopPropagation(); addCodeFilter(code); }}>{code}</button>)}
+              {!device.codeList.length && <span className="code-pill">–</span>}
             </div>
           </td>
         );
@@ -1401,17 +1401,17 @@ export default function Home() {
           </td>
         );
       case "rxOtc":
-        return <td key={column}><span className={`class-badge ${device.rx ? "class-2" : device.otc ? "class-1" : "class-u"}`}>{device.rx ? "Rx" : device.otc ? "OTC" : "—"}</span></td>;
+        return <td key={column}><span className={`class-badge ${device.rx ? "class-2" : device.otc ? "class-1" : "class-u"}`}>{device.rx ? "Rx" : device.otc ? "OTC" : "–"}</span></td>;
       case "published":
-        return <td key={column}><b className="mono-value">{device.publishDate || "—"}</b><span>{device.versionNumber ? `v${device.versionNumber}` : ""}{device.versionDate ? ` · ${device.versionDate}` : ""}</span></td>;
+        return <td key={column}><b className="mono-value">{device.publishDate || "–"}</b><span>{device.versionNumber ? `v${device.versionNumber}` : ""}{device.versionDate ? ` · ${device.versionDate}` : ""}</span></td>;
       case "status":
-        return <td key={column}><b>{device.recordStatus || "—"}</b><span>{device.distributionStatus || ""}{device.distributionEnd ? ` · ended ${device.distributionEnd}` : ""}</span></td>;
+        return <td key={column}><b>{device.recordStatus || "–"}</b><span>{device.distributionStatus || ""}{device.distributionEnd ? ` · ended ${device.distributionEnd}` : ""}</span></td>;
       case "description":
-        return <td key={column}><span className="cell-list">{device.description || "—"}</span></td>;
+        return <td key={column}><span className="cell-list">{device.description || "–"}</span></td>;
       case "gmdn":
-        return <td key={column}><span className="cell-list">{device.gmdn.map((term) => term.name).join(" · ") || "—"}</span></td>;
+        return <td key={column}><span className="cell-list">{device.gmdn.map((term) => term.name).join(" · ") || "–"}</span></td>;
       case "catalog":
-        return <td key={column}><b className="mono-value">{device.catalog || "—"}</b></td>;
+        return <td key={column}><b className="mono-value">{device.catalog || "–"}</b></td>;
       case "identifiers":
         return <td key={column} className="count-cell"><b>{device.identifiers.length}</b><span>{device.identifiers.filter((entry) => /package/i.test(entry.type)).length} package</span></td>;
     }
@@ -1449,7 +1449,7 @@ export default function Home() {
             <span>Product codes</span>
             <div className="chip-input" onClick={() => codeInput.current?.focus()}>
               {filters.productCodes.map((code) => (
-                <span key={code} className={`chip${codeUnknown(code) ? " unknown" : ""}`} title={codeUnknown(code) ? `openFDA has no product code ${code} — check the spelling` : codeLabel(code)}>
+                <span key={code} className={`chip${codeUnknown(code) ? " unknown" : ""}`} title={codeUnknown(code) ? `openFDA has no product code ${code}. Check the spelling` : codeLabel(code)}>
                   {code}
                   <button type="button" onClick={(e) => { e.stopPropagation(); removeCode(code); }} aria-label={`Remove ${code}`}><X size={11} /></button>
                 </span>
@@ -1478,7 +1478,7 @@ export default function Home() {
               />
             </div>
             <datalist id="product-code-options">{PRESET.map((item) => <option key={item.code} value={item.code} label={item.name} />)}</datalist>
-            <small className="field-hint">{viewMode === "records" ? "Add several codes — listings match any of them. Click a code in the results to add it." : "Type codes separated by commas, or click a code in the results to add it."}</small>
+            <small className="field-hint">{viewMode === "records" ? "Add several codes and listings match any of them. Click a code in the results to add it." : "Type codes separated by commas, or click a code in the results to add it."}</small>
           </div>
 
           <button
@@ -1486,7 +1486,7 @@ export default function Home() {
             className={`preset-toggle ${presetActive ? "active" : ""}`}
             onClick={togglePreset}
             aria-pressed={presetActive}
-            title={PRESET.map((p) => `${p.code} — ${p.name}`).join("\n")}
+            title={PRESET.map((p) => `${p.code} · ${p.name}`).join("\n")}
           >
             <Ear size={16} />
             <span className="preset-copy"><b>Hearing aid preset</b><em title={presetCounts ? "Listings per code in openFDA right now" : undefined}>{PRESET_CODES.map((code) => (presetCounts ? `${code} ${(presetCounts.get(code) ?? 0).toLocaleString()}` : code)).join(" · ")}</em></span>
@@ -1529,12 +1529,12 @@ export default function Home() {
             {topCountries.map((country) => <button key={country.code} type="button" className={filters.country === country.code ? "active" : ""} onClick={() => setFilters((current) => ({ ...current, country: current.country === country.code ? "" : country.code }))} title={`${country.name} · ${country.count.toLocaleString()} records`}><b>{country.code}</b><em>{country.count >= 1000 ? `${Math.round(country.count / 1000)}K` : country.count.toLocaleString()}</em></button>)}
           </div>}
 
-          {isUdi && <small className={`field-hint${udiIgnored.length ? " warn" : ""}`}>{udiIgnored.length ? `Ignored in Devices (UDI): ${udiIgnored.join(", ")} — GUDID records carry no location or establishment role.` : "GUDID device records carry no country, state or establishment role, so those filters do not apply here."}</small>}
+          {isUdi && <small className={`field-hint${udiIgnored.length ? " warn" : ""}`}>{udiIgnored.length ? `Ignored in Devices (UDI): ${udiIgnored.join(", ")}. GUDID records carry no location or establishment role.` : "GUDID device records carry no country, state or establishment role, so those filters do not apply here."}</small>}
 
           <details className={`more-filters${isUdi ? " inactive" : ""}`} open={Boolean(initial.filters.state || initial.filters.establishment)}>
             <summary><span>More filters</span>{(filters.state || filters.establishment) && <b>{[filters.state, filters.establishment].filter(Boolean).length}</b>}<ChevronDown size={14} /></summary>
             <div className="more-filter-fields">
-              <label className="field"><span>State / region code</span><input value={filters.state} onChange={(e) => setFilters({ ...filters, state: e.target.value.toUpperCase().slice(0, 3) })} placeholder="CA" maxLength={3} onKeyDown={(e) => e.key === "Enter" && searchNow()} /></label>
+              <label className="field"><span>State/region code</span><input value={filters.state} onChange={(e) => setFilters({ ...filters, state: e.target.value.toUpperCase().slice(0, 3) })} placeholder="CA" maxLength={3} onKeyDown={(e) => e.key === "Enter" && searchNow()} /></label>
               <label className="field"><span>Establishment role</span><span className="select-wrap"><select value={filters.establishment} onChange={(e) => setFilters({ ...filters, establishment: e.target.value })}><option value="">All roles</option>{ESTABLISHMENT_TYPES.map((type) => <option key={type}>{type}</option>)}</select><ChevronDown size={14} /></span></label>
             </div>
           </details>
@@ -1543,7 +1543,7 @@ export default function Home() {
             <button className={`primary${pendingChanges.length ? " attention" : ""}`} onClick={searchNow} disabled={loading}>{loading ? <LoaderCircle className="spin" size={17} /> : <Search size={17} />} {isUdi ? "Search devices" : "Search records"}</button>
             <button className="text-button" onClick={() => reset()}>Clear all</button>
           </div>
-          {pendingChanges.length > 0 && <small className="pending-note" role="status">{pendingChanges.length} unapplied change{pendingChanges.length === 1 ? "" : "s"} ({pendingChanges.join(", ")}) — press Search to update the results.</small>}
+          {pendingChanges.length > 0 && <small className="pending-note" role="status">{pendingChanges.length} unapplied change{pendingChanges.length === 1 ? "" : "s"} ({pendingChanges.join(", ")}). Select Search to update the results.</small>}
           </div>
         </aside>
 
@@ -1656,8 +1656,8 @@ export default function Home() {
                 <h3>{isMatrix && allTogether && records.length ? "No company holds every code." : isUdi && allTogether ? "No device carries every code." : isUdi ? "No devices match." : "No records match."}</h3>
                 {isMatrix && allTogether && records.length ? (
                   <p>
-                    No owner / operator has listings covering all of <b>{appliedCodesLabel}</b>.
-                    {" "}{anyCompanies.toLocaleString()} {anyCompanies === 1 ? "company holds" : "companies hold"} at least one of them — switch to <b>Any selected code</b> to see them.
+                    No owner/operator has listings covering all of <b>{appliedCodesLabel}</b>.
+                    {" "}{anyCompanies.toLocaleString()} {anyCompanies === 1 ? "company holds" : "companies hold"} at least one of them. Switch to <b>Any selected code</b> to see them.
                   </p>
                 ) : isUdi && allTogether ? (
                   <p>No GUDID device record carries <b>{appliedCodesLabel}</b> together{appliedFilters.keyword.trim() ? <> for “{appliedFilters.keyword.trim()}”</> : null}. Switch to <b>Any selected code</b> to see devices filed under at least one of them.</p>
@@ -1665,7 +1665,7 @@ export default function Home() {
                   <p>
                     Nothing in the openFDA {isUdi ? "GUDID device" : "registration and listing"} dataset matches this combination.
                     {unknownApplied.length > 0
-                      ? <> <b>{unknownApplied.join(", ")}</b> {unknownApplied.length === 1 ? "is not" : "are not"} in FDA&apos;s product classification — check the spelling.</>
+                      ? <> <b>{unknownApplied.join(", ")}</b> {unknownApplied.length === 1 ? "is not" : "are not"} in FDA&apos;s product classification. Check the spelling.</>
                       : isUdi ? " Try a brand or labeler name, or fewer codes." : " Try fewer filters, another country, or double-check the product codes."}
                   </p>
                 )}
@@ -1680,7 +1680,7 @@ export default function Home() {
               {isMatrix && (
                 <div className="matrix-note">
                   <div><Building2 size={16} /><span><b>{matrixRows.length.toLocaleString()} company-device rows</b> · {matrixCompanies.toLocaleString()} {matrixCompanies === 1 ? "company" : "companies"} · from {records.length.toLocaleString()} matching listings{pulledNote}</span></div>
-                  <span>{total > MATRIX_FETCH_CAP && `Grouping the first ${MATRIX_FETCH_CAP.toLocaleString()} of ${total.toLocaleString()} matches — coverage beyond that isn't checked · `}{allTogether && `Only companies whose listings cover ${appliedCodesLabel} are shown · `}{matrixSortKey === "company" ? "Each company's codes are listed together" : "Listed devices counts unique proprietary names"}; the barcode button checks GUDID devices for a company.</span>
+                  <span>{total > MATRIX_FETCH_CAP && `Grouping the first ${MATRIX_FETCH_CAP.toLocaleString()} of ${total.toLocaleString()} matches. Counts cover those matches only. `}{allTogether && `Only companies whose listings cover ${appliedCodesLabel} are shown · `}{matrixSortKey === "company" ? "Each company's codes are listed together" : "Listed devices counts unique proprietary names"}; the barcode button checks GUDID devices for a company.</span>
                 </div>
               )}
               {isUdi && (
@@ -1707,24 +1707,24 @@ export default function Home() {
                       return (
                         <tr key={`${recordKey(item)}-${index}`} onClick={() => setSelected(item)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && setSelected(item)}>
                           {recordColumns.includes("establishment") && <td><div className="name-cell"><b>{firmName(item)}</b><button type="button" className="mini-action row-filter" onClick={(e) => { e.stopPropagation(); applyValueFilter({ keyword: firmName(item) }); }} aria-label={`Only listings named ${firmName(item)}`} title="Only listings with this name"><ListFilter size={12} /></button></div><span title={item.establishment_type?.join(" · ")}>{item.establishment_type?.[0] || "Role not listed"}</span></td>}
-                          {recordColumns.includes("ownerOperator") && <td><div className="name-cell"><b>{companyName(item)}</b><button type="button" className="mini-action row-filter" onClick={(e) => { e.stopPropagation(); applyValueFilter({ keyword: companyName(item) }); }} aria-label={`Only listings for ${companyName(item)}`} title="Only listings for this owner / operator"><ListFilter size={12} /></button></div><span>Operator {item.registration?.owner_operator?.owner_operator_number || "—"}</span></td>}
+                          {recordColumns.includes("ownerOperator") && <td><div className="name-cell"><b>{companyName(item)}</b><button type="button" className="mini-action row-filter" onClick={(e) => { e.stopPropagation(); applyValueFilter({ keyword: companyName(item) }); }} aria-label={`Only listings for ${companyName(item)}`} title="Only listings for this owner/operator"><ListFilter size={12} /></button></div><span>Operator {item.registration?.owner_operator?.owner_operator_number || "–"}</span></td>}
                           {recordColumns.includes("primaryDevice") && <td className="device-cell"><b title={primary?.openfda?.device_name || undefined}>{primary?.openfda?.device_name || item.proprietary_name?.[0] || "Unspecified device"}</b><span>{primary?.openfda?.medical_specialty_description || "Specialty unavailable"}</span></td>}
                           {recordColumns.includes("productCodes") && <td>
                             <div className="pill-row">
-                              {codes.slice(0, 3).map((code) => <button key={code} type="button" className="code-pill clickable" title={`${codeLabel(code)} — click to filter by this code`} onClick={(e) => { e.stopPropagation(); addCodeFilter(code); }}>{code}</button>)}
+                              {codes.slice(0, 3).map((code) => <button key={code} type="button" className="code-pill clickable" title={`${codeLabel(code)}. Click to filter by this code`} onClick={(e) => { e.stopPropagation(); addCodeFilter(code); }}>{code}</button>)}
                               {codes.length > 3 && <span className="pill-more">+{codes.length - 3}</span>}
-                              {!codes.length && <span className="code-pill">—</span>}
+                              {!codes.length && <span className="code-pill">–</span>}
                             </div>
                           </td>}
                           {recordColumns.includes("listedProducts") && <td className="count-cell"><b>{shown.length.toLocaleString()}</b><span>{productFilterActive(appliedFilters) ? `${matched.length} of ${listingCount} match` : "Product entries"}</span></td>}
                           {recordColumns.includes("tradeNames") && <td><div className="device-name-list compact">{tradeNames.length ? tradeNames.slice(0, 5).map((name) => <span key={name}>{name}</span>) : <em>None listed</em>}{tradeNames.length > 5 && <em>+{tradeNames.length - 5} more</em>}</div></td>}
-                          {recordColumns.includes("location") && <td className="location-cell"><b>{[item.registration?.city, item.registration?.state_code].filter(Boolean).join(", ") || (item.registration?.iso_country_code ? "" : "Location unavailable")}</b>{item.registration?.iso_country_code && <span><button type="button" className={`code-pill neutral clickable${appliedFilters.country === item.registration.iso_country_code ? " hit" : ""}`} onClick={(e) => { e.stopPropagation(); toggleCountryFilter(item.registration?.iso_country_code || ""); }} title={`${regionName(item.registration.iso_country_code)} — click to filter by this country`}>{item.registration.iso_country_code}</button></span>}</td>}
-                          {recordColumns.includes("listed") && <td><b className="mono-value">{latestListed(shown) || "—"}</b></td>}
-                          {recordColumns.includes("deviceClass") && <td>{primary?.openfda?.device_class ? <button type="button" className={`class-badge clickable class-${primary.openfda.device_class}`} onClick={(e) => { e.stopPropagation(); toggleClassFilter(primary.openfda?.device_class || ""); }} title="Click to filter by this device class">Class {primary.openfda.device_class}</button> : <span className="class-badge class-u">—</span>}</td>}
+                          {recordColumns.includes("location") && <td className="location-cell"><b>{[item.registration?.city, item.registration?.state_code].filter(Boolean).join(", ") || (item.registration?.iso_country_code ? "" : "Location unavailable")}</b>{item.registration?.iso_country_code && <span><button type="button" className={`code-pill neutral clickable${appliedFilters.country === item.registration.iso_country_code ? " hit" : ""}`} onClick={(e) => { e.stopPropagation(); toggleCountryFilter(item.registration?.iso_country_code || ""); }} title={`${regionName(item.registration.iso_country_code)}. Click to filter by this country`}>{item.registration.iso_country_code}</button></span>}</td>}
+                          {recordColumns.includes("listed") && <td><b className="mono-value">{latestListed(shown) || "–"}</b></td>}
+                          {recordColumns.includes("deviceClass") && <td>{primary?.openfda?.device_class ? <button type="button" className={`class-badge clickable class-${primary.openfda.device_class}`} onClick={(e) => { e.stopPropagation(); toggleClassFilter(primary.openfda?.device_class || ""); }} title="Click to filter by this device class">Class {primary.openfda.device_class}</button> : <span className="class-badge class-u">–</span>}</td>}
                           {recordColumns.includes("premarket") && <td><PremarketLinks item={item} stop /></td>}
-                          {recordColumns.includes("expiry") && <td><b>{item.registration?.reg_expiry_date_year || "—"}</b></td>}
-                          {recordColumns.includes("registrationNumber") && <td><b className="mono-value">{item.registration?.registration_number || "—"}</b></td>}
-                          {recordColumns.includes("feiNumber") && <td><b className="mono-value">{item.registration?.fei_number || "—"}</b></td>}
+                          {recordColumns.includes("expiry") && <td><b>{item.registration?.reg_expiry_date_year || "–"}</b></td>}
+                          {recordColumns.includes("registrationNumber") && <td><b className="mono-value">{item.registration?.registration_number || "–"}</b></td>}
+                          {recordColumns.includes("feiNumber") && <td><b className="mono-value">{item.registration?.fei_number || "–"}</b></td>}
                           <td><ArrowRight size={17} /></td>
                         </tr>
                       );
@@ -1763,7 +1763,7 @@ export default function Home() {
                 </table>}
               </div>
               {!isMatrix && <div className="pagination">
-                <span>{rangeLabel}{pageCapped && <small className="fetch-meta">openFDA stops paging at {OPENFDA_MAX_SKIP.toLocaleString()} — narrow the filters or export</small>}{pulledNote}</span>
+                <span>{rangeLabel}{pageCapped && <small className="fetch-meta">openFDA stops paging at {OPENFDA_MAX_SKIP.toLocaleString()}. Narrow the filters or export</small>}{pulledNote}</span>
                 <label className="page-size">Rows <select value={limit} onChange={(e) => changeLimit(Number(e.target.value))} aria-label="Rows per page"><option>25</option><option>50</option><option>100</option></select></label>
                 <div><button className="secondary" onClick={() => runSearch(Math.max(0, skip - limit), viewMode, appliedFilters)} disabled={skip === 0 || loading}><ArrowLeft size={15} /> Previous</button><button className="secondary" onClick={() => runSearch(skip + limit, viewMode, appliedFilters)} disabled={skip + pageCount >= total || pageCapped || loading} title={pageCapped ? `openFDA pages stop at ${OPENFDA_MAX_SKIP.toLocaleString()} records` : undefined}>Next <ArrowRight size={15} /></button></div>
               </div>}
@@ -1777,12 +1777,12 @@ export default function Home() {
         <div className="drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setSelected(null)}>
           <aside className={`drawer${drawerWide ? " drawer-wide" : ""}`} aria-label="Registration details">
             <div className="drawer-top"><span>RECORD DETAIL</span><div className="drawer-top-actions"><button className="icon-button" onClick={() => setDrawerWide((wide) => !wide)} aria-pressed={drawerWide} aria-label={drawerWide ? "Shrink to a side panel" : "Expand to the full window"} title={drawerWide ? "Shrink to a side panel" : "Expand to the full window"}>{drawerWide ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button><button className="icon-button" onClick={() => setSelected(null)} aria-label="Close details"><X size={19} /></button></div></div>
-            <div className="drawer-hero"><span className="record-id">REG {selected.registration?.registration_number || "—"}</span><h2>{firmName(selected)}</h2><p><MapPin size={15} /> {locationSummary(selected)}{companyName(selected) !== firmName(selected) ? ` · ${companyName(selected)}` : ""}</p></div>
+            <div className="drawer-hero"><span className="record-id">REG {selected.registration?.registration_number || "–"}</span><h2>{firmName(selected)}</h2><p><MapPin size={15} /> {locationSummary(selected)}{companyName(selected) !== firmName(selected) ? ` · ${companyName(selected)}` : ""}</p></div>
             <div className="detail-stats">
-              <div><span>FEI number</span><b>{selected.registration?.fei_number || "—"}</b></div>
-              <div><span>Expiry year</span><b>{selected.registration?.reg_expiry_date_year || "—"}</b></div>
+              <div><span>FEI number</span><b>{selected.registration?.fei_number || "–"}</b></div>
+              <div><span>Expiry year</span><b>{selected.registration?.reg_expiry_date_year || "–"}</b></div>
               <div><span>Products</span><b>{selected.products?.length || 0}</b></div>
-              <div><span>510(k) / PMA</span><b><PremarketLinks item={selected} /></b></div>
+              <div><span>510(k)/PMA</span><b><PremarketLinks item={selected} /></b></div>
             </div>
             <section className="detail-section"><h3><Building2 size={16} /> Establishment roles</h3><div className="chips">{selected.establishment_type?.map((type) => <span key={type}>{type}</span>) || <span>Not listed</span>}</div></section>
             <section className="detail-section">
@@ -1795,15 +1795,15 @@ export default function Home() {
                   <article key={`${product.product_code}-${index}`} className={productFilterActive(appliedFilters) && !matches ? "dim" : ""}>
                     <div>
                       {product.product_code
-                        ? <a className="code-pill link" href={fdaProductCodeUrl(product.product_code)} target="_blank" rel="noreferrer" title={`${codeLabel(product.product_code)} — open the FDA product classification page`}>{product.product_code} <ExternalLink size={10} /></a>
-                        : <span className="code-pill">—</span>}
+                        ? <a className="code-pill link" href={fdaProductCodeUrl(product.product_code)} target="_blank" rel="noreferrer" title={`${codeLabel(product.product_code)}. Open the FDA product classification page`}>{product.product_code} <ExternalLink size={10} /></a>
+                        : <span className="code-pill">–</span>}
                       <span>
                         {productFilterActive(appliedFilters) && matches && <span className="match-tag">Match</span>}
                         <span className={`class-badge class-${product.openfda?.device_class || "u"}`}>{product.openfda?.device_class ? `Class ${product.openfda.device_class}` : "Unclassified"}</span>
                       </span>
                     </div>
                     <h4>{product.openfda?.device_name || "Unnamed device"}</h4>
-                    <p>{product.openfda?.medical_specialty_description || "Specialty unavailable"} · Regulation {product.openfda?.regulation_number || "—"}{product.created_date ? ` · Listed ${product.created_date}` : ""}</p>
+                    <p>{product.openfda?.medical_specialty_description || "Specialty unavailable"} · Regulation {product.openfda?.regulation_number || "–"}{product.created_date ? ` · Listed ${product.created_date}` : ""}</p>
                   </article>
                 )) : <p>No device listings attached.</p>}
               </div>
@@ -1815,7 +1815,7 @@ export default function Home() {
               </section>
             )}
             <section className="detail-section">
-              <h3><Barcode size={16} /> GUDID devices (UDI) <i className="listing-note">{companyName(selected)} · {listingCodesForUdi(selected, appliedFilters).join(" / ") || "any code"}</i></h3>
+              <h3><Barcode size={16} /> GUDID devices (UDI) <i className="listing-note">{companyName(selected)} · {listingCodesForUdi(selected, appliedFilters).join("/") || "any code"}</i></h3>
               <UdiCompanyPanel
                 company={companyName(selected)}
                 alternates={[firmName(selected)]}

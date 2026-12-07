@@ -108,7 +108,7 @@ export async function loadListings(codes: string[]): Promise<Section<NewListing>
         deviceName: product.openfda?.device_name || "Unspecified device type",
         company: companyName(item),
         location: locationSummary(item),
-        regNumber: item.registration?.registration_number || "—",
+        regNumber: item.registration?.registration_number || "–",
       });
     });
   });
@@ -127,11 +127,11 @@ export async function loadClearances(codes: string[]): Promise<Section<Clearance
   const rows = ((data.results || []) as Record<string, string>[]).map((r) => ({
     decisionDate: isoDate(r.decision_date),
     kNumber: r.k_number || "",
-    applicant: r.applicant || "—",
-    deviceName: r.device_name || "—",
-    code: r.product_code || "—",
-    decision: r.decision_description || "—",
-    clearanceType: r.clearance_type || "—",
+    applicant: r.applicant || "–",
+    deviceName: r.device_name || "–",
+    code: r.product_code || "–",
+    decision: r.decision_description || "–",
+    clearanceType: r.clearance_type || "–",
   }));
   const total = data.meta?.results?.total || rows.length;
   return { status: "done", rows, total, datasetDate: data.meta?.last_updated || "", capped: total > FETCH_LIMIT };
@@ -146,11 +146,11 @@ export async function loadRecalls(codes: string[]): Promise<Section<RecallRow>> 
   const data = await fetchJson(`${API_RECALL}?${params.toString()}`);
   const rows = ((data.results || []) as Record<string, string>[]).map((r) => ({
     initiated: isoDate(r.event_date_initiated),
-    code: r.product_code || "—",
-    firm: r.recalling_firm || "—",
-    product: r.product_description || "—",
-    reason: r.reason_for_recall || "—",
-    status: r.recall_status || "—",
+    code: r.product_code || "–",
+    firm: r.recalling_firm || "–",
+    product: r.product_description || "–",
+    reason: r.reason_for_recall || "–",
+    status: r.recall_status || "–",
     cfresId: r.cfres_id || "",
   }));
   const total = data.meta?.results?.total || rows.length;
@@ -170,9 +170,9 @@ export async function loadEvents(codes: string[]): Promise<Section<EventRow>> {
     return {
       received: isoDate(r.date_received),
       eventType: r.event_type || "Not specified",
-      brand: device?.brand_name || "—",
-      manufacturer: device?.manufacturer_d_name || "—",
-      code: device?.device_report_product_code || "—",
+      brand: device?.brand_name || "–",
+      manufacturer: device?.manufacturer_d_name || "–",
+      code: device?.device_report_product_code || "–",
       reportKey: r.mdr_report_key || "",
     };
   });
