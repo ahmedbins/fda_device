@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowDownToLine,
   Check,
@@ -152,7 +152,8 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
   const [expanded, setExpanded] = useState<string | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
   const seq = useRef(0);
-  const rulesPicker = useRef<HTMLDetailsElement>(null);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const rulesId = useId();
 
   const filterQuery = gazetteQuery({ profile: profileId, parts, weeks, priorities: priorityFilter, topics: topicFilter, q: query, sort });
   const profile = profileById(profileId);
@@ -270,15 +271,6 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
     window.history.replaceState(window.history.state, "", window.location.pathname + filterQuery + window.location.hash);
   }, [filterQuery]);
 
-  useEffect(() => {
-    const close = (event: PointerEvent) => {
-      const picker = rulesPicker.current;
-      if (picker?.open && event.target instanceof Node && !picker.contains(event.target)) picker.open = false;
-    };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, []);
-
   const scored = useMemo<Scored[]>(() => {
     const cache = scoreCache;
     return items.map((item) => {
@@ -389,33 +381,33 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
           </label>
           <button type="button" className={`nx-btn ${needsReload ? "primary" : ""}`} onClick={() => refresh(parts, weeks)} disabled={loading}>{loading ? <LoaderCircle className="nx-spin" size={14} /> : <RefreshCw size={14} />} {needsReload ? "Load this window" : "Check now"}</button>
           <button type="button" className="nx-btn icon" onClick={copyLink} aria-label="Copy shareable link" title="Copy a shareable link to this view">{linkCopied ? <Check size={14} /> : <Link2 size={14} />}</button>
-          <details ref={rulesPicker} className="nx-pop">
-            <summary className="nx-btn"><Info size={14} /> How ranking works</summary>
-            <div className="nx-pop-menu nx-gz-rules">
-              <div className="nx-pop-head"><b>{profile.name}</b></div>
-              <p>{profile.description}</p>
-              <p>Points per matched unit: title ×{DEFAULT_CONFIG.location.title}, headings ×{DEFAULT_CONFIG.location.headings}, text ×{DEFAULT_CONFIG.location.body}; repeats count {DEFAULT_CONFIG.repetition.join(" / ")}; weak generic terms are scaled ×{DEFAULT_CONFIG.weakDamping} without device context and ×{DEFAULT_CONFIG.weakContextBoost} with it. Bands: Critical ≥ 80, High ≥ 60, Medium ≥ 35, Low ≥ 15.</p>
-              <h4>Notice scope and materials</h4>
-              <p>Domestic Substances List additions rank High for a materials and supplier review. Unconfirmed changes stay at least Medium while the official text is checked. Removal-only notices rank Low. Updates to an existing listing and significant new activity conditions receive separate review signals.</p>
-              <p>Drug and cannabis notices without a direct device obligation rank lower in Hearing Aids. Notices that directly affect devices keep their device relevance.</p>
-              {TOPIC_GROUPS.filter((group) => DEFAULT_CONFIG.concepts.some((concept) => concept.group === group)).map((group) => (
-                <div key={group}>
-                  <h4>{GROUP_LABELS[group]}</h4>
-                  <ul>
-                    {DEFAULT_CONFIG.concepts.filter((concept) => concept.group === group).map((concept) => {
-                      const boost = profile.boosts[concept.id] ?? 1;
-                      return <li key={concept.id}><span style={{ color: "inherit" }}>{concept.label}{concept.weak && !(profile.unweaken || []).includes(concept.id) ? " (weak)" : ""}</span><span>{Math.round(concept.weight * boost * 10) / 10}{boost !== 1 ? ` (×${boost})` : ""}</span></li>;
-                    })}
-                  </ul>
-                </div>
-              ))}
-              <h4>Bonuses when found together</h4>
-              <ul>{[...COOCCURRENCE, ...(profile.extraCooccurrence || [])].map((rule) => <li key={rule.id}><span style={{ color: "inherit" }}>{rule.label}</span><span>+{rule.bonus}</span></li>)}</ul>
-              <h4>Conservative penalties</h4>
-              <ul>{DEFAULT_CONFIG.concepts.filter((concept) => concept.group === "negative").map((concept) => <li key={concept.id}><span style={{ color: "inherit" }}>{concept.label}</span><span>{concept.weight} per unit</span></li>)}</ul>
-            </div>
-          </details>
+          <button type="button" className="nx-btn" aria-expanded={rulesOpen} aria-controls={rulesId} onClick={() => setRulesOpen((open) => !open)}>
+            <Info size={14} aria-hidden="true" /> How ranking works
+          </button>
         </div>
+        <section id={rulesId} className="nx-gz-rules" aria-label="Ranking rules" tabIndex={0} hidden={!rulesOpen}>
+          <div className="nx-pop-head"><b>{profile.name}</b></div>
+          <p>{profile.description}</p>
+          <p>Points per matched unit: title ×{DEFAULT_CONFIG.location.title}, headings ×{DEFAULT_CONFIG.location.headings}, text ×{DEFAULT_CONFIG.location.body}; repeats count {DEFAULT_CONFIG.repetition.join(" / ")}; weak generic terms are scaled ×{DEFAULT_CONFIG.weakDamping} without device context and ×{DEFAULT_CONFIG.weakContextBoost} with it. Bands: Critical ≥ 80, High ≥ 60, Medium ≥ 35, Low ≥ 15.</p>
+          <h4>Notice scope and materials</h4>
+          <p>Domestic Substances List additions rank High for a materials and supplier review. Unconfirmed changes stay at least Medium while the official text is checked. Removal-only notices rank Low. Updates to an existing listing and significant new activity conditions receive separate review signals.</p>
+          <p>Drug and cannabis notices without a direct device obligation rank lower in Hearing Aids. Notices that directly affect devices keep their device relevance.</p>
+          {TOPIC_GROUPS.filter((group) => DEFAULT_CONFIG.concepts.some((concept) => concept.group === group)).map((group) => (
+            <div key={group}>
+              <h4>{GROUP_LABELS[group]}</h4>
+              <ul>
+                {DEFAULT_CONFIG.concepts.filter((concept) => concept.group === group).map((concept) => {
+                  const boost = profile.boosts[concept.id] ?? 1;
+                  return <li key={concept.id}><span style={{ color: "inherit" }}>{concept.label}{concept.weak && !(profile.unweaken || []).includes(concept.id) ? " (weak)" : ""}</span><span>{Math.round(concept.weight * boost * 10) / 10}{boost !== 1 ? ` (×${boost})` : ""}</span></li>;
+                })}
+              </ul>
+            </div>
+          ))}
+          <h4>Bonuses when found together</h4>
+          <ul>{[...COOCCURRENCE, ...(profile.extraCooccurrence || [])].map((rule) => <li key={rule.id}><span style={{ color: "inherit" }}>{rule.label}</span><span>+{rule.bonus}</span></li>)}</ul>
+          <h4>Conservative penalties</h4>
+          <ul>{DEFAULT_CONFIG.concepts.filter((concept) => concept.group === "negative").map((concept) => <li key={concept.id}><span style={{ color: "inherit" }}>{concept.label}</span><span>{concept.weight} per unit</span></li>)}</ul>
+        </section>
       </header>
 
       <div className="nx-gz-fresh" aria-live="polite">

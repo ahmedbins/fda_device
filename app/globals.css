@@ -141,7 +141,9 @@ button:disabled { cursor: not-allowed; opacity: .46; }
 .results-toolbar { position: relative; z-index: 6; background: var(--white); min-height: 86px; padding: 16px clamp(18px, 3vw, 38px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; border-bottom: 1px solid var(--line); }
 .results-title { display: flex; align-items: center; gap: 12px; }
 .results-title > div { display: flex; flex-direction: column; gap: 6px; }
-.results-title span { color: var(--coral); font: 600 10px var(--font-roboto), sans-serif; letter-spacing: .12em; }
+.results-title .dataset-status { display: flex; align-items: baseline; gap: 7px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.results-title .dataset-status .pulse { flex: 0 0 6px; width: 6px; height: 6px; box-shadow: none; }
+.results-title .dataset-status time { white-space: nowrap; }
 .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
 .view-switch { display: flex; padding: 3px; margin-right: 5px; background: var(--paper-2); border-radius: 18px; }
 .view-switch button { min-height: 32px; padding: 0 11px; border: 0; border-radius: 16px; background: transparent; color: var(--muted); white-space: nowrap; font: 600 11px var(--font-roboto), sans-serif; }
@@ -190,8 +192,7 @@ button:disabled { cursor: not-allowed; opacity: .46; }
   .explorer-shell .results-panel th:first-child, .explorer-shell .results-panel td:first-child { padding-left: 20px; }
   .explorer-shell .results-panel th:last-child, .explorer-shell .results-panel td:last-child { padding-right: 20px; }
   .explorer-shell .results-toolbar { min-height: 0; padding: 10px 20px; }
-  /* Count and freshness read as one line, so the toolbar is a row of controls, not a header block. */
-  .explorer-shell .results-title > div { flex-direction: row; align-items: baseline; gap: 10px; }
+  .explorer-shell .results-title > div { gap: 4px; }
   .explorer-shell .results-title h2 { font-size: 19px; }
   .explorer-shell .results-title .fetch-meta { white-space: nowrap; }
   .explorer-shell .applied-filters, .explorer-shell .code-count-strip { padding: 7px 20px; }
@@ -555,7 +556,8 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
 }
 .regulatory-tools .top-nav a:is(:hover, .current) { border-color: var(--coral); color: var(--coral); }
 .regulatory-tools svg { flex-shrink: 0; }
-.tool-regulatory-nav .regulatory-nav { flex-wrap: wrap; gap: 8px 12px; justify-content: flex-end; }
+.tool-regulatory-nav .regulatory-nav { align-items: flex-end; flex-wrap: wrap; gap: 8px 12px; justify-content: flex-end; }
+.tool-regulatory-nav .source-status { align-self: center; }
 .dev-badge { margin-left: 4px; padding: 4px 7px; border-radius: 3px; background: #f2e8cc; color: #775828; font: 700 9px var(--font-roboto), sans-serif; letter-spacing: .08em; }
 .topbar-right { display: flex; align-items: center; gap: 22px; }
 .topbar-identity { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-left: 18px; container-type: inline-size; }

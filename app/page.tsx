@@ -1422,12 +1422,6 @@ export default function Home() {
       <SourceNav
         source="fda"
         view="explorer"
-        status="openFDA live"
-        statusDetail={[
-          datasetTotal ? `${datasetTotal.toLocaleString()} records` : "",
-          datasetUpdated ? `as of ${datasetUpdated}` : "",
-        ].filter(Boolean).join(" · ")}
-        statusState="connected"
         title={<>Device registrations. <em>Made searchable.</em></>}
         tagline="Search FDA registrations, listings and GUDID device identifiers."
       />
@@ -1559,6 +1553,13 @@ export default function Home() {
               <button className="icon-button filter-toggle" onClick={() => { setFiltersCollapsed(false); setFiltersOpen(true); }} aria-label="Open filters"><SlidersHorizontal size={18} /></button>
               <div>
                 <h2>{!nothingToShow ? (isMatrix ? `${matrixCompanies.toLocaleString()} ${matrixCompanies === 1 ? "company" : "companies"}` : rangeLabel) : showNoResults ? (isMatrix ? "0 companies" : isUdi ? "0 devices" : "0 records") : (isUdi ? "Search devices" : "Search records")}</h2>
+                <small className="dataset-status status-connected">
+                  <i className="pulse" aria-hidden="true" />
+                  <span>{isUdi ? "openFDA registration dataset" : "openFDA live"}
+                    {datasetTotal ? ` · ${datasetTotal.toLocaleString()} records` : ""}
+                    {datasetUpdated && <> · as of <time dateTime={datasetUpdated}>{datasetUpdated}</time></>}
+                  </span>
+                </small>
                 {fetchedAt && (
                   <small className="fetch-meta" title={`Pulled ${fetchedAt.toLocaleString([], dateTimeFormat)}${activeDatasetDate ? ` · FDA data as of ${activeDatasetDate}` : ""}. ${freshnessHint}`}>
                     {isUdi ? "GUDID" : "openFDA"} · pulled {fetchedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
