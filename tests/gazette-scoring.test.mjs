@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PROFILES, PRIORITIES, priorityFor, profileById, scoreText } from "../app/gazette-scoring.ts";
+import { INTERNAL_REVIEW_CONFIG, PROFILES, PRIORITIES, priorityFor, profileById, scoreText } from "../app/gazette-scoring.ts";
 
 const general = profileById("general");
 const hearing = profileById("hearing");
@@ -172,4 +172,36 @@ test("a materials rule stays visible without a hearing keyword", () => {
   const rule = scoreText({ title: "Regulations Amending the Prohibition of Certain Toxic Substances Regulations", headings: cepa }, hearing);
   assert.ok(rank(rule.priority) <= rank("High"));
   assert.ok(rule.topics.includes("materials"));
+});
+
+test("internal review reserves Critical for strong direct device rules", () => {
+  const fees = {
+    title: "Notice of annual adjustment of the Fees in Respect of Drugs and Medical Devices Order",
+    headings: "Health, Dept. of · Food and Drugs Act",
+    body: "Health Canada adjusts medical device licensing fees for medical devices.",
+  };
+  const rule = {
+    title: "Regulations Amending the Medical Devices Regulations (Post-market Surveillance)",
+    headings: "Health, Dept. of · Food and Drugs Act",
+    body: "The Medical Devices Regulations are amended to require medical device incident reporting, recalls and post-market surveillance.",
+  };
+  assert.equal(scoreText(fees, hearing).priority, "Critical");
+  assert.equal(scoreText(fees, hearing, INTERNAL_REVIEW_CONFIG).priority, "High");
+  assert.equal(scoreText(rule, hearing, INTERNAL_REVIEW_CONFIG).priority, "Critical");
+  assert.equal(scoreText({ title: listTitle, headings: cepa, body: add }, hearing, INTERNAL_REVIEW_CONFIG).priority, "Medium");
+});
+
+test("internal topics omit incidental mentions and retain the match evidence", () => {
+  const input = {
+    title: "Regulations Amending the Companies’ Creditors Arrangement Regulations",
+    headings: "Industry, Dept. of · Companies’ Creditors Arrangement Act",
+    body: "Accessibility, privacy, personal information and complaints were discussed.",
+  };
+  const result = scoreText(input, hearing, INTERNAL_REVIEW_CONFIG);
+  assert.deepEqual(result.topics, []);
+  assert.ok(result.matches.some((match) => match.conceptId === "ised"));
+  assert.ok(result.matches.some((match) => match.conceptId === "privacy"));
+  const device = scoreText({ title: "Hearing aid compatibility, wireless technology and medical device recalls" }, hearing, INTERNAL_REVIEW_CONFIG);
+  assert.equal(device.topics.length, 2);
+  assert.ok(device.topics.includes("hearing"));
 });

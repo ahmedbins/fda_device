@@ -20,6 +20,7 @@ import { type PartStatus, loadBodies, loadGazette, sinceWeeks } from "../gazette
 import {
   COOCCURRENCE,
   DEFAULT_CONFIG,
+  INTERNAL_REVIEW_CONFIG,
   DEFAULT_PROFILE_ID,
   GROUP_LABELS,
   PRIORITIES,
@@ -41,6 +42,7 @@ type Scored = { item: GazetteItem; rel: Relevance };
 type SortMode = "relevance" | "date";
 type Cache = { version: number; savedAt: string; checkedAt: string; updatedAt: string; parts: GazettePart[]; weeks: number; statuses: PartStatus[]; items: GazetteItem[] };
 
+const SCORING_CONFIG = import.meta.env.MODE === "internal" ? INTERNAL_REVIEW_CONFIG : DEFAULT_CONFIG;
 const PART_ORDER: GazettePart[] = ["I", "II", "III"];
 const WEEK_OPTIONS = [4, 8, 13, 26];
 const CACHE_KEY = "nx-gazette-cache-v2";
@@ -172,7 +174,7 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
       .filter((item) => item.bodyStatus === "none" && !!item.bodyUrl)
       .map((item) => {
         const input = { title: item.title, headings: itemHeadings(item), depth: "title" as const };
-        const preliminary = Math.max(scoreText(input, general).score, scoreText(input, hearing).score);
+        const preliminary = Math.max(scoreText(input, general, SCORING_CONFIG).score, scoreText(input, hearing, SCORING_CONFIG).score);
         const structural = item.part === "II" || /proposed regulations|orders in council/i.test(item.section);
         const listNotice = isDomesticSubstancesNotice(item.title);
         return { item, preliminary, listNotice, eligible: listNotice || structural || preliminary >= DEEPEN_THRESHOLD };
@@ -276,7 +278,7 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
     return items.map((item) => {
       const hit = cache.get(item.id);
       if (hit?.item === item && hit.profileId === profile.id) return { item, rel: hit.rel };
-      const rel = scoreText({ title: item.title, headings: itemHeadings(item), body: item.body, depth: item.bodyStatus === "loaded" ? "full" : "title" }, profile);
+      const rel = scoreText({ title: item.title, headings: itemHeadings(item), body: item.body, depth: item.bodyStatus === "loaded" ? "full" : "title" }, profile, SCORING_CONFIG);
       cache.set(item.id, { profileId: profile.id, item, rel });
       return { item, rel };
     });
@@ -388,9 +390,10 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
         <section id={rulesId} className="nx-gz-rules" aria-label="Ranking rules" tabIndex={0} hidden={!rulesOpen}>
           <div className="nx-pop-head"><b>{profile.name}</b></div>
           <p>{profile.description}</p>
-          <p>Points per matched unit: title ×{DEFAULT_CONFIG.location.title}, headings ×{DEFAULT_CONFIG.location.headings}, text ×{DEFAULT_CONFIG.location.body}; repeats count {DEFAULT_CONFIG.repetition.join(" / ")}; weak generic terms are scaled ×{DEFAULT_CONFIG.weakDamping} without device context and ×{DEFAULT_CONFIG.weakContextBoost} with it. Bands: Critical ≥ 80, High ≥ 60, Medium ≥ 35, Low ≥ 15.</p>
+          <p>Points per matched unit: title ×{DEFAULT_CONFIG.location.title}, headings ×{DEFAULT_CONFIG.location.headings}, text ×{DEFAULT_CONFIG.location.body}; repeats count {DEFAULT_CONFIG.repetition.join(" / ")}; weak generic terms are scaled ×{DEFAULT_CONFIG.weakDamping} without device context and ×{DEFAULT_CONFIG.weakContextBoost} with it. Bands: {SCORING_CONFIG.bands.filter(({ min }) => min > 0).map(({ priority, min }) => priority + " ≥ " + min).join(", ")}.</p>
+          {SCORING_CONFIG.conservativeReview && <p>Critical also requires a direct medical-device rule or obligation. Cards show up to two topics supported by the title or a materials rule. Open Details to see all keyword matches.</p>}
           <h4>Notice scope and materials</h4>
-          <p>Domestic Substances List additions rank High for a materials and supplier review. Unconfirmed changes stay at least Medium while the official text is checked. Removal-only notices rank Low. Updates to an existing listing and significant new activity conditions receive separate review signals.</p>
+          <p>{SCORING_CONFIG.conservativeReview ? "Domestic Substances List additions are flagged for materials and supplier review." : "Domestic Substances List additions rank High for a materials and supplier review."} Unconfirmed changes stay at least Medium while the official text is checked. Removal-only notices rank Low. Updates to an existing listing and significant new activity conditions receive separate review signals.</p>
           <p>Drug and cannabis notices without a direct device obligation rank lower in Hearing Aids. Notices that directly affect devices keep their device relevance.</p>
           {TOPIC_GROUPS.filter((group) => DEFAULT_CONFIG.concepts.some((concept) => concept.group === group)).map((group) => (
             <div key={group}>
@@ -474,10 +477,10 @@ export default function GazettePage({ design = "new" }: { design?: "old" | "new"
                 <h3><a href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalLink size={11} /></a></h3>
                 {(item.organization || item.act || item.enablingActs.length > 0) && <p className="nx-gz-context">{[item.organization, item.act || item.enablingActs.join("; ")].filter(Boolean).join(" · ")}</p>}
                 <p className="nx-gz-why"><b>Why ranked here:</b> {rel.reasons.slice(0, 3).join(" · ")}</p>
-                <div className="nx-gz-tags">
+                {(rel.topics.length > 0 || !SCORING_CONFIG.conservativeReview) && <div className="nx-gz-tags">
                   {rel.topics.map((topic) => <span key={topic} className={`nx-gz-topic t-${topic}`}>{GROUP_LABELS[topic]}</span>)}
-                  {rel.matches.filter((match) => match.points >= 1).slice(0, 6).map((match) => <span key={match.conceptId} className="nx-gz-concept" title={`${match.terms.join(", ")} · +${match.points}`}>{match.label}</span>)}
-                </div>
+                  {!SCORING_CONFIG.conservativeReview && rel.matches.filter((match) => match.points >= 1).slice(0, 6).map((match) => <span key={match.conceptId} className="nx-gz-concept" title={`${match.terms.join(", ")} · +${match.points}`}>{match.label}</span>)}
+                </div>}
                 <div className="nx-gz-actions">
                   <button type="button" className="nx-linklike" onClick={() => setExpanded(open ? null : item.id)}>{open ? "Hide details" : "Details"}</button>
                   {item.bodyStatus === "none" && item.bodyUrl && <button type="button" className="nx-linklike" onClick={() => loadOne(item)}>Load full text &amp; rescore</button>}

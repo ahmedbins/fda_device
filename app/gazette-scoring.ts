@@ -66,6 +66,7 @@ export type ScoringConfig = {
   /** Saturation constant: score = 100 · (1 − e^(−raw / curve)). */
   curve: number;
   bands: { priority: Priority; min: number }[];
+  conservativeReview?: boolean;
   bodyCharLimit: number;
 };
 
@@ -195,6 +196,18 @@ export const DEFAULT_CONFIG: ScoringConfig = {
     { priority: "Very Low", min: 0 },
   ],
   bodyCharLimit: 20000,
+};
+
+export const INTERNAL_REVIEW_CONFIG: ScoringConfig = {
+  ...DEFAULT_CONFIG,
+  conservativeReview: true,
+  bands: [
+    { priority: "Critical", min: 95 },
+    { priority: "High", min: 80 },
+    { priority: "Medium", min: 44 },
+    { priority: "Low", min: 15 },
+    { priority: "Very Low", min: 0 },
+  ],
 };
 
 export const PROFILES: Profile[] = [
@@ -474,18 +487,30 @@ export function scoreText(input: ScoreInput, profile: Profile = defaultProfile, 
   raw = Math.max(0, Math.round(raw * 10) / 10);
   const baseScore = Math.round(100 * (1 - Math.exp(-raw / config.curve)));
   const policy = noticePriority(title, headings, body, profile, config.bodyCharLimit);
-  const score = Math.min(policy.ceiling ?? 100, Math.max(policy.floor ?? 0, baseScore));
+  let score = Math.min(policy.ceiling ?? 100, Math.max(policy.floor ?? 0, baseScore));
   const adjustments = policy.label && score !== baseScore ? [{ label: policy.label, from: baseScore, to: score }] : [];
+  const criticalBand = config.bands.find((band) => band.priority === "Critical");
+  if (config.conservativeReview && criticalBand && score >= criticalBand.min) {
+    const operative = body.split(EXPLANATORY_SECTION, 1)[0];
+    const directDeviceRule = /\b(?:amending|repealing) (?:the )?medical devices regulations\b/i.test(title) || DEVICE_AMENDMENT.test(operative);
+    if (!directDeviceRule) {
+      adjustments.push({ label: "Critical requires a direct medical-device rule or obligation.", from: score, to: criticalBand.min - 1 });
+      score = criticalBand.min - 1;
+    }
+  }
   const priority = priorityFor(score, config);
   matches.sort((a, b) => b.points - a.points || a.label.localeCompare(b.label));
 
   const topicPoints = new Map<ConceptGroup, number>();
   matches.forEach((match) => {
     if (!TOPIC_GROUPS.includes(match.group) || match.points < 1) return;
+    if (config.conservativeReview && (match.title === 0 || match.damped || match.points < 4)) return;
     topicPoints.set(match.group, (topicPoints.get(match.group) || 0) + match.points);
   });
+  if (policy.materials) topicPoints.delete("materials");
   const topics = [...topicPoints.entries()].sort((a, b) => b[1] - a[1]).map(([group]) => group);
   if (policy.materials) topics.unshift("materials");
+  if (config.conservativeReview) topics.length = Math.min(topics.length, 2);
 
   const where = (match: MatchDetail) => {
     const parts: string[] = [];

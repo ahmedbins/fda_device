@@ -11,7 +11,7 @@ Both deployments use the same source. The Internal Use Only build enables dark m
 
 ## Automatic deploys from GitHub
 
-Every push to `main` on GitHub (a direct push or a merged pull request, by anyone with access) runs `.github/workflows/deploy.yml`. It installs dependencies, runs `npm test`, builds each site and deploys to both projects, Internal Use Only first. If a test or build fails, neither site changes. The Actions tab's "Run workflow" button redeploys the current `main` by hand.
+Every push to `main` on GitHub (a direct push or a merged pull request, by anyone with access) runs `.github/workflows/deploy.yml`. It installs dependencies, runs `npm test`, builds each site and deploys to both projects, Internal Use Only first. Prefix a pushed commit message with `[internal-only]` to build and deploy only Internal Use Only. If a test or build fails, neither site changes. The Actions tab's "Run workflow" button redeploys the current `main` by hand.
 
 The workflow needs two repository secrets (Settings → Secrets and variables → Actions):
 
